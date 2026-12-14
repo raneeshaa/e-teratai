@@ -3,30 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Guest Page')</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <title>@yield('title', 'E-Teratai')</title>
 
-    <style>
-        body {
-            background: #f4f6f9;
-            min-height: 100vh;
-        }
+    {{-- Bootstrap --}}
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
-        .auth-card {
-            width: 100%;
-            max-width: 450px;
-            border: none;
-            border-radius: 15px;
-        }
-    </style>
+    {{-- Shared CSS dan JavaScript melalui Vite --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="guest-page">
 
-    <div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <main class="guest-container">
         @yield('content')
-    </div>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
