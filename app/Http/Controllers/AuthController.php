@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers;
@@ -45,11 +44,13 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
-        if ($user->isAdmin()) {
+        $user = $request->user();
+
+        if ($user?->role === 'admin') {
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        if ($user->isTenant()) {
+        if ($user?->role === 'tenant') {
             return redirect()->intended(route('tenant.dashboard'));
         }
 
