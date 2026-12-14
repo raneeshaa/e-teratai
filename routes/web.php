@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\FinanceController;
 // Tenant Controllers
 use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
 use App\Http\Controllers\Tenant\TicketController;
+use App\Http\Controllers\Tenant\TicketBookingController;
 use App\Http\Controllers\Tenant\LandController;
 use App\Http\Controllers\Tenant\RentalController;
 use App\Http\Controllers\Tenant\PaymentController;
@@ -95,6 +96,23 @@ Route::middleware(['auth', 'role:tenant'])
         // Ticket / Pengaduan
         Route::resource('tickets', TicketController::class)
             ->only(['index', 'create', 'store', 'show']);
+        
+        // Ticket Booking
+        Route::get('/ticket-bookings', [TicketBookingController::class, 'index'])
+            ->name('ticket-bookings.index');
+
+        Route::get('/ticket-bookings/create/{session}', [TicketBookingController::class, 'create'])
+            ->name('ticket-bookings.create');
+
+        Route::post('/ticket-bookings', [TicketBookingController::class, 'store'])
+            ->name('ticket-bookings.store');
+
+        Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
+            ->name('ticket-bookings.show');
+
+        // Riwayat Pemesanan Tiket
+        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
+             ->name('ticket-bookings.history');
 
         // Informasi Lahan
         Route::resource('lands', LandController::class)
