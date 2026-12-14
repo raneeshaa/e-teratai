@@ -89,7 +89,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 700px;
+            min-width: 850px;
         }
 
         th, td {
@@ -116,6 +116,34 @@
             font-weight: bold;
         }
 
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+
         @media (max-width: 1000px) {
             .summary {
                 grid-template-columns: repeat(2, 1fr);
@@ -139,7 +167,7 @@
 <div class="container">
 
     <a href="{{ route('admin.dashboard') }}" class="back">
-        ← Kembali ke Dashboard
+        Kembali ke Dashboard
     </a>
 
     <div class="header">
@@ -150,7 +178,7 @@
     <div class="summary">
 
         <div class="summary-card">
-            <p>Total Pendapatan</p>
+            <p>Total Pendapatan Terverifikasi</p>
             <h2>Rp {{ number_format($summary['total_income'], 0, ',', '.') }}</h2>
         </div>
 
@@ -174,7 +202,7 @@
     <div class="card">
 
         <div class="card-header">
-            <h2>Riwayat Keuangan</h2>
+            <h2>Riwayat Pembayaran</h2>
         </div>
 
         <div class="table-wrapper">
@@ -182,8 +210,10 @@
                 <thead>
                     <tr>
                         <th>No.</th>
-                        <th>ID Keuangan</th>
-                        <th>Keterangan</th>
+                        <th>ID Pembayaran</th>
+                        <th>Kode Transaksi</th>
+                        <th>Nama Penyewa</th>
+                        <th>Jenis Pembayaran</th>
                         <th>Tanggal</th>
                         <th>Jumlah</th>
                         <th>Status</th>
@@ -194,14 +224,42 @@
                 <tbody>
                     @forelse ($finances as $finance)
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $finances->firstItem() + $loop->index }}</td>
+
                             <td>{{ $finance->id }}</td>
-                            <td>{{ $finance->description }}</td>
-                            <td>{{ $finance->created_at }}</td>
+
                             <td>
-                                Rp {{ number_format($finance->amount, 0, ',', '.') }}
+                                {{ $finance->transaction?->transaction_code ?? '-' }}
                             </td>
-                            <td>{{ $finance->status }}</td>
+
+                            <td>
+                                {{ $finance->transaction?->tenant?->name ?? '-' }}
+                            </td>
+
+                            <td>
+                                @if ($finance->payment_type === 'dp')
+                                    Uang Muka (DP)
+                                @elseif ($finance->payment_type === 'pelunasan')
+                                    Pelunasan
+                                @else
+                                    {{ ucfirst($finance->payment_type) }}
+                                @endif
+                            </td>
+
+                            <td>
+                                {{ $finance->payment_date?->format('d-m-Y H:i') ?? $finance->created_at?->format('d-m-Y H:i') ?? '-' }}
+                            </td>
+
+                            <td>
+                                Rp {{ number_format((float) $finance->amount, 0, ',', '.') }}
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ $finance->status }}">
+                                    {{ ucfirst($finance->status) }}
+                                </span>
+                            </td>
+
                             <td>
                                 <a
                                     href="{{ route('admin.finance.show', $finance->id) }}"
@@ -213,13 +271,17 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="empty">
-                                Belum ada riwayat keuangan.
+                            <td colspan="9" class="empty">
+                                Belum ada riwayat pembayaran.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <div class="pagination">
+            {{ $finances->links() }}
         </div>
 
     </div>

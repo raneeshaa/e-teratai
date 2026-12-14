@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -64,19 +63,37 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
-        // Manajemen Transaksi
+        // =================================================
+        // MANAJEMEN TRANSAKSI
+        // =================================================
+
+        // Daftar transaksi
         Route::get('/transactions', [TransactionController::class, 'index'])
             ->name('transactions.index');
 
+        // Detail transaksi
         Route::get('/transactions/{id}', [TransactionController::class, 'show'])
             ->name('transactions.show');
 
-        // Manajemen Keuangan
+        // =================================================
+        // MANAJEMEN KEUANGAN
+        // =================================================
+
+        // Daftar pembayaran
         Route::get('/finance', [FinanceController::class, 'index'])
             ->name('finance.index');
 
+        // Detail pembayaran
         Route::get('/finance/{id}', [FinanceController::class, 'show'])
             ->name('finance.show');
+
+        // Verifikasi pembayaran
+        Route::patch('/finance/{id}/verify', [FinanceController::class, 'verify'])
+            ->name('finance.verify');
+
+        // Penolakan pembayaran
+        Route::patch('/finance/{id}/reject', [FinanceController::class, 'reject'])
+            ->name('finance.reject');
     });
 
 // =====================================================

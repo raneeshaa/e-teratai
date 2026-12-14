@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaksi | E-Teratai Admin</title>
+    <title>Manajemen Transaksi | E-Teratai Admin</title>
 
     <style>
         * {
@@ -20,6 +20,18 @@
 
         .container {
             padding: 35px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #1677c8;
+            text-decoration: none;
+        }
+
+        .back:hover,
+        .detail:hover {
+            text-decoration: underline;
         }
 
         .header {
@@ -48,6 +60,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
+            gap: 15px;
         }
 
         .card-header h2 {
@@ -58,12 +71,23 @@
             padding: 10px 14px;
             border: 1px solid #ddd;
             border-radius: 7px;
-            width: 240px;
+            width: 260px;
+            outline: none;
+        }
+
+        .search:focus {
+            border-color: #1677c8;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 750px;
         }
 
         th, td {
@@ -79,11 +103,32 @@
         }
 
         .status {
+            display: inline-block;
             padding: 6px 10px;
             border-radius: 20px;
             font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .status-pending {
             background: #fff3cd;
             color: #856404;
+        }
+
+        .status-approved {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
         }
 
         .detail {
@@ -98,11 +143,8 @@
             color: #888;
         }
 
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #1677c8;
-            text-decoration: none;
+        .pagination {
+            margin-top: 20px;
         }
 
         @media (max-width: 768px) {
@@ -110,14 +152,9 @@
                 padding: 18px;
             }
 
-            .card {
-                overflow-x: auto;
-            }
-
             .card-header {
                 align-items: flex-start;
                 flex-direction: column;
-                gap: 15px;
             }
 
             .search {
@@ -132,7 +169,7 @@
 <div class="container">
 
     <a href="{{ route('admin.dashboard') }}" class="back">
-        ← Kembali ke Dashboard
+        Kembali ke Dashboard
     </a>
 
     <div class="header">
@@ -144,62 +181,94 @@
 
         <div class="card-header">
             <h2>Daftar Transaksi</h2>
+
             <input
                 type="text"
+                id="searchTransaction"
                 class="search"
-                placeholder="Cari transaksi..."
+                placeholder="Cari kode atau nama penyewa..."
             >
         </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>ID Transaksi</th>
-                    <th>Nama Penyewa</th>
-                    <th>Tanggal</th>
-                    <th>Total Pembayaran</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
+        <div class="table-wrapper">
+            <table id="transactionTable">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Kode Transaksi</th>
+                        <th>Nama Penyewa</th>
+                        <th>Tanggal</th>
+                        <th>Total Transaksi</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
 
-            <tbody>
-                @forelse ($transactions as $transaction)
-                    <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>{{ $transaction->id }}</td>
-                        <td>{{ $transaction->tenant_name }}</td>
-                        <td>{{ $transaction->created_at }}</td>
-                        <td>
-                            Rp {{ number_format($transaction->total, 0, ',', '.') }}
-                        </td>
-                        <td>
-                            <span class="status">
-                                {{ $transaction->status }}
-                            </span>
-                        </td>
-                        <td>
-                            <a
-                                href="{{ route('admin.transactions.show', $transaction->id) }}"
-                                class="detail"
-                            >
-                                Detail
-                            </a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="empty">
-                            Belum ada data transaksi.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                <tbody>
+                    @forelse ($transactions as $transaction)
+                        <tr>
+                            <td>{{ $transactions->firstItem() + $loop->index }}</td>
+
+                            <td>
+                                {{ $transaction->transaction_code }}
+                            </td>
+
+                            <td>
+                                {{ $transaction->tenant?->name ?? '-' }}
+                            </td>
+
+                            <td>
+                                {{ $transaction->created_at?->format('d-m-Y H:i') ?? '-' }}
+                            </td>
+
+                            <td>
+                                Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ $transaction->status }}">
+                                    {{ ucfirst($transaction->status) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ route('admin.transactions.show', $transaction->id) }}"
+                                    class="detail"
+                                >
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="empty">
+                                Belum ada data transaksi.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            {{ $transactions->links() }}
+        </div>
 
     </div>
 </div>
+
+<script>
+    document.getElementById('searchTransaction').addEventListener('input', function () {
+        const keyword = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#transactionTable tbody tr');
+
+        rows.forEach(function (row) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    });
+</script>
 
 </body>
 </html>
