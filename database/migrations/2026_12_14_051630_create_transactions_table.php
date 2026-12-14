@@ -8,40 +8,26 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('payments', function (Blueprint $table) {
+        Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('transaction_id')
-                ->constrained('transactions')
+            $table->string('transaction_code')->unique();
+            $table->foreignId('tenant_id')
+                ->constrained('users')
                 ->cascadeOnDelete();
-
-            $table->enum('payment_type', [
-                'dp',
-                'pelunasan'
-            ]);
-
-            $table->decimal('amount', 15, 2);
-
-            $table->string('payment_method')->nullable();
-
-            $table->dateTime('payment_date')->nullable();
-
-            $table->string('proof_path')->nullable();
-
+            $table->decimal('total_amount', 15, 2);
+            $table->decimal('dp_amount', 15, 2)->default(0);
             $table->enum('status', [
                 'pending',
-                'verified',
-                'rejected'
+                'approved',
+                'rejected',
+                'completed'
             ])->default('pending');
-
-            $table->text('notes')->nullable();
-
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('payments');
+        Schema::dropIfExists('transactions');
     }
 };
