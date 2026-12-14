@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Middleware;
@@ -14,16 +15,17 @@ class RoleMiddleware
     public function handle(
         Request $request,
         Closure $next,
-        string $role
+        string ...$roles
     ): Response {
+        $user = $request->user();
 
-        // Memastikan pengguna sudah login
-        if (!$request->user()) {
+        // Memastikan pengguna sudah login.
+        if (!$user) {
             return redirect()->route('login');
         }
 
-        // Memeriksa role pengguna
-        if ($request->user()->role !== $role) {
+        // Memeriksa role pengguna.
+        if (!in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki hak akses.');
         }
 

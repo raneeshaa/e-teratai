@@ -3,15 +3,15 @@
 
 use Illuminate\Support\Facades\Route;
 
-// Authentication Controller
 use App\Http\Controllers\AuthController;
 
 // Admin Controllers
-use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\FinanceController;
 
 // Tenant Controllers
+use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
 use App\Http\Controllers\Tenant\TicketController;
 use App\Http\Controllers\Tenant\LandController;
 use App\Http\Controllers\Tenant\RentalController;
@@ -19,47 +19,49 @@ use App\Http\Controllers\Tenant\PaymentController;
 use App\Http\Controllers\Tenant\ETicketController;
 use App\Http\Controllers\Tenant\ProfileController;
 
-/*
-|--------------------------------------------------------------------------
-| Public Routes
-|--------------------------------------------------------------------------
-*/
+// =====================================================
+// PUBLIC ROUTES
+// =====================================================
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-/*
-|--------------------------------------------------------------------------
-| Authentication Routes
-|--------------------------------------------------------------------------
-*/
+// =====================================================
+// AUTHENTICATION ROUTES
+// =====================================================
 
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.process');
+
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.store');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-});
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-/*
-|--------------------------------------------------------------------------
-| Admin Routes
-|--------------------------------------------------------------------------
-*/
+// =====================================================
+// ADMIN ROUTES
+// =====================================================
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/dashboard', [DashboardController::class, 'index'])
+        // Dashboard
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
         // Manajemen Transaksi
@@ -77,16 +79,18 @@ Route::middleware(['auth', 'role:admin'])
             ->name('finance.show');
     });
 
-/*
-|--------------------------------------------------------------------------
-| Tenant Routes
-|--------------------------------------------------------------------------
-*/
+// =====================================================
+// TENANT ROUTES
+// =====================================================
 
 Route::middleware(['auth', 'role:tenant'])
     ->prefix('tenant')
     ->name('tenant.')
     ->group(function () {
+
+        // Dashboard
+        Route::get('/dashboard', [TenantDashboardController::class, 'index'])
+            ->name('dashboard');
 
         // Ticket / Pengaduan
         Route::resource('tickets', TicketController::class)
