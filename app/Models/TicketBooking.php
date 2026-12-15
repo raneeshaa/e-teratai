@@ -23,6 +23,7 @@ class TicketBooking extends Model
         'payment_status',
         'payment_reference',
         'paid_at',
+        'expires_at',
     ];
 
     protected function casts(): array
@@ -32,6 +33,7 @@ class TicketBooking extends Model
             'unit_price' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'paid_at' => 'datetime',
+            'expires_at' => 'datetime',
         ];
     }
 

@@ -85,6 +85,7 @@ class TicketBookingController extends Controller
                 'unit_price' => $unitPrice,
                 'total_amount' => $total,
                 'payment_status' => 'pending',
+                'expires_at' => now()->addMinutes(15),
             ]);
 
             $session->increment(
