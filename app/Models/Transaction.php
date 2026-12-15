@@ -11,6 +11,7 @@ class Transaction extends Model
     protected $fillable = [
         'transaction_code',
         'tenant_id',
+        'rental_id',
         'total_amount',
         'dp_amount',
         'status',
@@ -27,6 +28,11 @@ class Transaction extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(User::class, 'tenant_id');
+    }
+
+    public function rental(): BelongsTo
+    {
+        return $this->belongsTo(Rental::class);
     }
 
     public function payments(): HasMany

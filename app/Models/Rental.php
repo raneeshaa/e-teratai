@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Rental extends Model
 {
@@ -26,27 +29,35 @@ class Rental extends Model
         'submitted_at',
     ];
 
-    protected $casts = [
-        'start_date' => 'date',
-        'submitted_at' => 'datetime',
-        'duration_months' => 'integer',
-        'duration_days' => 'integer',
-        'estimated_total' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'submitted_at' => 'datetime',
+            'duration_months' => 'integer',
+            'duration_days' => 'integer',
+            'estimated_total' => 'decimal:2',
+        ];
+    }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function land()
+    public function land(): BelongsTo
     {
         return $this->belongsTo(Land::class);
     }
 
-    public function documents()
+    public function documents(): HasMany
     {
         return $this->hasMany(RentalDocument::class);
+    }
+
+    public function transaction(): HasOne
+    {
+        return $this->hasOne(Transaction::class);
     }
 
     public function getStatusLabelAttribute(): string

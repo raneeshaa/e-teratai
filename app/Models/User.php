@@ -16,13 +16,12 @@ use Illuminate\Notifications\Notifiable;
     'address',
     'role',
     'password',
+    'profile_photo',
 ])]
-
 #[Hidden([
     'password',
     'remember_token',
 ])]
-
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
@@ -48,5 +47,10 @@ class User extends Authenticatable
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'tenant_id');
+    }
+
+    public function rentals(): HasMany
+    {
+        return $this->hasMany(Rental::class);
     }
 }

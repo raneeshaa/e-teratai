@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Land extends Model
 {
@@ -22,11 +23,20 @@ class Land extends Model
         'available_at',
     ];
 
-    protected $casts = [
-        'available_at' => 'date',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'available_at' => 'date',
+            'area' => 'integer',
+            'power_va' => 'integer',
+            'monthly_price' => 'integer',
+            'daily_price' => 'integer',
+            'min_duration_months' => 'integer',
+            'min_duration_days' => 'integer',
+        ];
+    }
 
-    public function rentals()
+    public function rentals(): HasMany
     {
         return $this->hasMany(Rental::class);
     }

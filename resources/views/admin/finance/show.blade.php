@@ -1,438 +1,480 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Pembayaran | E-Teratai Admin</title>
+@extends('layouts.admin')
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
+@section('title', 'Detail Pembayaran')
+
+@section('breadcrumb')
+    <span>Manajemen Keuangan</span>
+    <span>/</span>
+    <span>Detail Pembayaran</span>
+@endsection
+
+@section('content')
+@php
+    $status = strtolower($finance->status ?? 'pending');
+
+    $statusColors = [
+        'pending' => '#d69e16',
+        'verified' => '#16834b',
+        'rejected' => '#dc3545',
+    ];
+
+    $paymentType = match ($finance->payment_type) {
+        'dp' => 'Uang Muka (DP)',
+        'pelunasan' => 'Pelunasan',
+        default => ucfirst($finance->payment_type ?? '-'),
+    };
+@endphp
+
+<style>
+    .finance-detail-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .page-heading h1 {
+        margin: 0 0 6px;
+        color: #174e3f;
+        font-size: 25px;
+    }
+
+    .page-heading p {
+        margin: 0;
+        color: #777;
+        font-size: 14px;
+    }
+
+    .back-button {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 7px;
+        background: #174e3f;
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .detail-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+
+    .detail-card h2 {
+        margin: 0 0 18px;
+        color: #174e3f;
+        font-size: 18px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 30px;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .detail-label {
+        color: #777;
+        font-size: 13px;
+    }
+
+    .detail-value {
+        color: #263238;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        color: white;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .proof-link {
+        color: #174e3f;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .proof-link:hover {
+        text-decoration: underline;
+    }
+
+    .notes-box {
+        margin-top: 20px;
+        padding: 16px;
+        background: #f8faf9;
+        border-radius: 8px;
+    }
+
+    .notes-box h3 {
+        margin: 0 0 8px;
+        color: #174e3f;
+        font-size: 14px;
+    }
+
+    .notes-box p {
+        margin: 0;
+        color: #555;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+
+    .alert {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 13px;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .alert-validation {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .action-section {
+        margin-top: 25px;
+        padding-top: 22px;
+        border-top: 1px solid #eee;
+    }
+
+    .action-section h3 {
+        margin: 0 0 15px;
+        color: #174e3f;
+        font-size: 17px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .action-form {
+        margin: 0;
+    }
+
+    .action-button {
+        padding: 11px 17px;
+        border: none;
+        border-radius: 7px;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .verify-button {
+        background: #16834b;
+    }
+
+    .reject-button {
+        background: #dc3545;
+    }
+
+    .action-button:hover {
+        opacity: .85;
+    }
+
+    .reject-form {
+        margin-top: 20px;
+    }
+
+    .reject-form label {
+        display: block;
+        margin-bottom: 8px;
+        color: #444;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .reject-form textarea {
+        display: block;
+        width: 100%;
+        max-width: 600px;
+        padding: 12px;
+        margin-bottom: 12px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 13px;
+        resize: vertical;
+    }
+
+    .processed-info {
+        margin-top: 25px;
+        padding: 15px;
+        background: #f5f8f6;
+        border-radius: 8px;
+        color: #66736c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
+        .detail-card {
+            padding: 17px;
         }
 
-        body {
-            background: #f4f6f9;
-            color: #263238;
-        }
-
-        .container {
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        }
-
-        h1 {
-            margin-bottom: 10px;
-            font-size: 26px;
-        }
-
-        .description {
-            color: #777;
-            margin-bottom: 25px;
-            font-size: 14px;
+        .detail-grid {
+            grid-template-columns: 1fr;
         }
 
         .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 17px 0;
-            border-bottom: 1px solid #eee;
-            gap: 15px;
+            flex-direction: column;
+            gap: 7px;
         }
 
-        .detail-row span:first-child {
-            color: #777;
-        }
-
-        .detail-row span:last-child {
-            font-weight: bold;
-            text-align: right;
-        }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #1677c8;
-            text-decoration: none;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-verified {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-rejected {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .proof-link {
-            color: #1677c8;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .notes {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f8f9fb;
-            border-radius: 8px;
-        }
-
-        .notes h3 {
-            margin-bottom: 10px;
-            font-size: 15px;
-        }
-
-        .notes p {
-            color: #555;
-            line-height: 1.6;
-        }
-
-        .alert {
-            padding: 13px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .alert-validation {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .action-section {
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-        }
-
-        .action-section h3 {
-            margin-bottom: 15px;
-            font-size: 17px;
+        .detail-value {
+            text-align: left;
         }
 
         .action-buttons {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
+            flex-direction: column;
         }
 
-        .btn {
-            padding: 12px 18px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .btn-verify {
-            background: #198754;
-        }
-
-        .btn-reject {
-            background: #dc3545;
-        }
-
-        .btn:hover {
-            opacity: 0.85;
-        }
-
-        .reject-form {
-            margin-top: 18px;
-        }
-
-        .reject-form label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .reject-form textarea {
+        .action-button {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            resize: vertical;
-            font-family: Arial, sans-serif;
-            margin-bottom: 12px;
         }
+    }
+</style>
 
-        .processed-info {
-            margin-top: 25px;
-            padding: 15px;
-            background: #f8f9fb;
-            border-radius: 8px;
-            color: #666;
-            font-size: 14px;
-        }
+<div class="finance-detail-page">
 
-        @media (max-width: 600px) {
-            .container {
-                margin: 15px auto;
-                padding: 15px;
-            }
+    <div class="page-heading">
+        <div>
+            <h1>Detail Pembayaran</h1>
+            <p>Informasi lengkap pembayaran transaksi penyewaan E-Teratai.</p>
+        </div>
 
-            .card {
-                padding: 20px;
-            }
+        <a href="{{ route('admin.finance.index') }}" class="back-button">
+            ← Kembali
+        </a>
+    </div>
 
-            .detail-row {
-                flex-direction: column;
-                gap: 7px;
-            }
+    {{-- NOTIFIKASI --}}
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
 
-            .detail-row span:last-child {
-                text-align: left;
-            }
+    @if (session('error'))
+        <div class="alert alert-error">
+            {{ session('error') }}
+        </div>
+    @endif
 
-            .action-buttons {
-                flex-direction: column;
-            }
+    @if ($errors->any())
+        <div class="alert alert-validation">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
-            .btn {
-                width: 100%;
-            }
-        }
-    </style>
-</head>
+    {{-- INFORMASI PEMBAYARAN --}}
+    <div class="detail-card">
+        <h2>Informasi Pembayaran</h2>
 
-<body>
+        <div class="detail-grid">
 
-<div class="container">
-
-    <a href="{{ route('admin.finance.index') }}" class="back">
-        Kembali ke Manajemen Keuangan
-    </a>
-
-    <div class="card">
-
-        <h1>Detail Pembayaran</h1>
-        <p class="description">
-            Informasi lengkap pembayaran transaksi penyewaan E-Teratai.
-        </p>
-
-        {{-- Notifikasi berhasil --}}
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
+            <div class="detail-row">
+                <span class="detail-label">ID Pembayaran</span>
+                <span class="detail-value">{{ $finance->id }}</span>
             </div>
-        @endif
 
-        {{-- Notifikasi error --}}
-        @if (session('error'))
-            <div class="alert alert-error">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        {{-- Error validasi --}}
-        @if ($errors->any())
-            <div class="alert alert-validation">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
-
-        {{-- Informasi pembayaran --}}
-        <div class="detail-row">
-            <span>ID Pembayaran</span>
-            <span>{{ $finance->id }}</span>
-        </div>
-
-        <div class="detail-row">
-            <span>Kode Transaksi</span>
-            <span>
-                {{ $finance->transaction?->transaction_code ?? '-' }}
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Nama Penyewa</span>
-            <span>
-                {{ $finance->transaction?->tenant?->name ?? '-' }}
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Email Penyewa</span>
-            <span>
-                {{ $finance->transaction?->tenant?->email ?? '-' }}
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Jenis Pembayaran</span>
-            <span>
-                @if ($finance->payment_type === 'dp')
-                    Uang Muka (DP)
-                @elseif ($finance->payment_type === 'pelunasan')
-                    Pelunasan
-                @else
-                    {{ ucfirst($finance->payment_type) }}
-                @endif
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Jumlah Pembayaran</span>
-            <span>
-                Rp {{ number_format((float) $finance->amount, 0, ',', '.') }}
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Metode Pembayaran</span>
-            <span>
-                {{ $finance->payment_method ?? 'Belum ditentukan' }}
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Tanggal Pembayaran</span>
-            <span>
-                {{ $finance->payment_date?->format('d-m-Y H:i') ?? '-' }}
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Status Pembayaran</span>
-            <span>
-                <span class="status status-{{ $finance->status }}">
-                    {{ ucfirst($finance->status) }}
+            <div class="detail-row">
+                <span class="detail-label">Kode Transaksi</span>
+                <span class="detail-value">
+                    {{ $finance->transaction?->transaction_code ?? '-' }}
                 </span>
-            </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Nama Penyewa</span>
+                <span class="detail-value">
+                    {{ $finance->transaction?->tenant?->name ?? '-' }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Email Penyewa</span>
+                <span class="detail-value">
+                    {{ $finance->transaction?->tenant?->email ?? '-' }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Jenis Pembayaran</span>
+                <span class="detail-value">{{ $paymentType }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Jumlah Pembayaran</span>
+                <span class="detail-value">
+                    Rp {{ number_format((float) $finance->amount, 0, ',', '.') }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Metode Pembayaran</span>
+                <span class="detail-value">
+                    {{ $finance->payment_method ?? 'Belum ditentukan' }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Tanggal Pembayaran</span>
+                <span class="detail-value">
+                    {{ $finance->payment_date?->format('d-m-Y H:i') ?? '-' }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Status Pembayaran</span>
+                <span class="detail-value">
+                    <span class="status-badge"
+                          style="background: {{ $statusColors[$status] ?? '#6b7280' }}">
+                        {{ ucfirst($status) }}
+                    </span>
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Tanggal Data Dibuat</span>
+                <span class="detail-value">
+                    {{ $finance->created_at?->format('d-m-Y H:i') ?? '-' }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Bukti Pembayaran</span>
+                <span class="detail-value">
+                    @if ($finance->proof_path)
+                        <a
+                            href="{{ asset('storage/' . $finance->proof_path) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="proof-link"
+                        >
+                            Lihat Bukti Pembayaran ↗
+                        </a>
+                    @else
+                        Belum ada bukti pembayaran
+                    @endif
+                </span>
+            </div>
+
         </div>
 
-        <div class="detail-row">
-            <span>Bukti Pembayaran</span>
-            <span>
-                @if ($finance->proof_path)
-                    <a
-                        href="{{ asset('storage/' . $finance->proof_path) }}"
-                        target="_blank"
-                        class="proof-link"
-                    >
-                        Lihat Bukti Pembayaran
-                    </a>
-                @else
-                    Belum ada bukti pembayaran
-                @endif
-            </span>
-        </div>
-
-        <div class="detail-row">
-            <span>Tanggal Data Dibuat</span>
-            <span>
-                {{ $finance->created_at?->format('d-m-Y H:i') ?? '-' }}
-            </span>
-        </div>
-
-        {{-- Catatan pembayaran --}}
         @if ($finance->notes)
-            <div class="notes">
+            <div class="notes-box">
                 <h3>Catatan Pembayaran</h3>
                 <p>{{ $finance->notes }}</p>
             </div>
         @endif
 
-        {{-- Aksi Admin --}}
-        @if ($finance->status === 'pending')
+    </div>
 
-            <div class="action-section">
+    {{-- AKSI ADMIN --}}
+    <div class="detail-card">
 
-                <h3>Proses Pembayaran</h3>
+        <h2>Proses Pembayaran</h2>
 
-                <div class="action-buttons">
+        @if ($status === 'pending')
 
-                    {{-- Tombol verifikasi --}}
-                    <form
-                        action="{{ route('admin.finance.verify', $finance->id) }}"
-                        method="POST"
-                        onsubmit="return confirm('Yakin ingin memverifikasi pembayaran ini?')"
-                    >
-                        @csrf
-                        @method('PATCH')
+            <p style="color:#777;font-size:13px;margin-bottom:18px;">
+                Pembayaran ini masih menunggu pemeriksaan dan keputusan admin.
+            </p>
 
-                        <button type="submit" class="btn btn-verify">
-                            Verifikasi Pembayaran
-                        </button>
-                    </form>
+            <div class="action-buttons">
 
-                </div>
-
-                {{-- Form penolakan --}}
                 <form
-                    action="{{ route('admin.finance.reject', $finance->id) }}"
+                    action="{{ route('admin.finance.verify', $finance->id) }}"
                     method="POST"
-                    class="reject-form"
-                    onsubmit="return confirm('Yakin ingin menolak pembayaran ini?')"
+                    class="action-form"
+                    onsubmit="return confirm('Yakin ingin memverifikasi pembayaran ini?')"
                 >
                     @csrf
                     @method('PATCH')
 
-                    <label for="notes">
-                        Alasan Penolakan
-                    </label>
-
-                    <textarea
-                        name="notes"
-                        id="notes"
-                        rows="3"
-                        maxlength="1000"
-                        placeholder="Tuliskan alasan penolakan pembayaran..."
-                    >{{ old('notes') }}</textarea>
-
-                    <button type="submit" class="btn btn-reject">
-                        Tolak Pembayaran
+                    <button type="submit"
+                            class="action-button verify-button">
+                        Verifikasi Pembayaran
                     </button>
                 </form>
 
             </div>
 
+            <form
+                action="{{ route('admin.finance.reject', $finance->id) }}"
+                method="POST"
+                class="reject-form"
+                onsubmit="return confirm('Yakin ingin menolak pembayaran ini?')"
+            >
+                @csrf
+                @method('PATCH')
+
+                <label for="notes">
+                    Alasan Penolakan
+                </label>
+
+                <textarea
+                    name="notes"
+                    id="notes"
+                    rows="3"
+                    maxlength="1000"
+                    placeholder="Tuliskan alasan penolakan pembayaran..."
+                    required
+                >{{ old('notes') }}</textarea>
+
+                <button type="submit"
+                        class="action-button reject-button">
+                    Tolak Pembayaran
+                </button>
+            </form>
+
         @else
 
             <div class="processed-info">
                 Pembayaran ini sudah diproses dengan status
-                <strong>{{ ucfirst($finance->status) }}</strong>.
+                <strong>{{ ucfirst($status) }}</strong>.
+
                 Tidak ada tindakan lanjutan yang tersedia.
             </div>
 
@@ -441,6 +483,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

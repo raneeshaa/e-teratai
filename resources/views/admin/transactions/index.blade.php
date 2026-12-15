@@ -1,197 +1,251 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Transaksi | E-Teratai Admin</title>
+@extends('layouts.admin')
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+@section('title', 'Manajemen Transaksi')
 
-        body {
-            background: #f4f6f9;
-            color: #263238;
-        }
+@section('breadcrumb')
+    <span>Manajemen Transaksi</span>
+@endsection
 
-        .container {
-            padding: 35px;
-        }
+@section('content')
+<style>
+    .transaction-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
 
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #1677c8;
-            text-decoration: none;
-        }
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-        .back:hover,
-        .detail:hover {
-            text-decoration: underline;
-        }
+    .page-heading h1 {
+        margin: 0 0 6px;
+        color: #174e3f;
+        font-size: 25px;
+    }
 
-        .header {
-            margin-bottom: 25px;
-        }
+    .page-heading p {
+        margin: 0;
+        color: #777;
+        font-size: 14px;
+    }
 
-        .header h1 {
-            font-size: 26px;
-            margin-bottom: 8px;
-        }
+    .transaction-card {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
 
-        .header p {
-            color: #777;
-            font-size: 14px;
-        }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    .card-header h2 {
+        margin: 0;
+        color: #174e3f;
+        font-size: 18px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        width: 280px;
+        padding: 10px 13px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        outline: none;
+        font-size: 13px;
+    }
+
+    .search-input:focus {
+        border-color: #174e3f;
+    }
+
+    .search-button,
+    .reset-button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .search-button {
+        background: #174e3f;
+        color: white;
+    }
+
+    .reset-button {
+        background: #eee;
+        color: #444;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .transaction-table {
+        width: 100%;
+        min-width: 800px;
+        border-collapse: collapse;
+    }
+
+    .transaction-table th,
+    .transaction-table td {
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+        font-size: 13px;
+    }
+
+    .transaction-table th {
+        background: #f8faf9;
+        color: #174e3f;
+        font-weight: 600;
+    }
+
+    .transaction-table td {
+        color: #444;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-approved {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-cancelled {
+        background: #e5e7eb;
+        color: #4b5563;
+    }
+
+    .detail-link {
+        color: #174e3f;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .detail-link:hover {
+        text-decoration: underline;
+    }
+
+    .empty-row {
+        text-align: center !important;
+        padding: 35px !important;
+        color: #888 !important;
+    }
+
+    .pagination {
+        margin-top: 20px;
+    }
+
+    .table-footer {
+        margin-top: 14px;
+        color: #777;
+        font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+        .transaction-card {
+            padding: 16px;
         }
 
         .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            gap: 15px;
+            align-items: stretch;
+            flex-direction: column;
         }
 
-        .card-header h2 {
-            font-size: 18px;
-        }
-
-        .search {
-            padding: 10px 14px;
-            border: 1px solid #ddd;
-            border-radius: 7px;
-            width: 260px;
-            outline: none;
-        }
-
-        .search:focus {
-            border-color: #1677c8;
-        }
-
-        .table-wrapper {
+        .search-form {
             width: 100%;
-            overflow-x: auto;
         }
 
-        table {
+        .search-input {
             width: 100%;
-            border-collapse: collapse;
-            min-width: 750px;
+            flex: 1;
         }
+    }
+</style>
 
-        th, td {
-            padding: 15px 12px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-            font-size: 14px;
-        }
+<div class="transaction-page">
 
-        th {
-            background: #f8f9fb;
-            color: #555;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-approved {
-            background: #d1ecf1;
-            color: #0c5460;
-        }
-
-        .status-rejected {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .status-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .detail {
-            color: #1677c8;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 35px;
-            color: #888;
-        }
-
-        .pagination {
-            margin-top: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 18px;
-            }
-
-            .card-header {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .search {
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <a href="{{ route('admin.dashboard') }}" class="back">
-        Kembali ke Dashboard
-    </a>
-
-    <div class="header">
-        <h1>Manajemen Transaksi</h1>
-        <p>Kelola dan pantau seluruh transaksi penyewaan E-Teratai.</p>
+    <div class="page-heading">
+        <div>
+            <h1>Manajemen Transaksi</h1>
+            <p>Kelola dan pantau seluruh transaksi penyewaan E-Teratai.</p>
+        </div>
     </div>
 
-    <div class="card">
+    <div class="transaction-card">
 
         <div class="card-header">
             <h2>Daftar Transaksi</h2>
 
-            <input
-                type="text"
-                id="searchTransaction"
-                class="search"
-                placeholder="Cari kode atau nama penyewa..."
-            >
+            <form action="{{ route('admin.transactions.index') }}"
+                  method="GET"
+                  class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="search-input"
+                    placeholder="Cari kode atau nama penyewa..."
+                    value="{{ request('search') }}"
+                >
+
+                <button type="submit" class="search-button">
+                    Cari
+                </button>
+
+                @if(request('search'))
+                    <a href="{{ route('admin.transactions.index') }}"
+                       class="reset-button">
+                        Reset
+                    </a>
+                @endif
+            </form>
         </div>
 
         <div class="table-wrapper">
-            <table id="transactionTable">
+            <table class="transaction-table">
                 <thead>
                     <tr>
                         <th>No.</th>
@@ -207,10 +261,12 @@
                 <tbody>
                     @forelse ($transactions as $transaction)
                         <tr>
-                            <td>{{ $transactions->firstItem() + $loop->index }}</td>
+                            <td>
+                                {{ $transactions->firstItem() + $loop->index }}
+                            </td>
 
                             <td>
-                                {{ $transaction->transaction_code }}
+                                {{ $transaction->transaction_code ?? '-' }}
                             </td>
 
                             <td>
@@ -226,24 +282,32 @@
                             </td>
 
                             <td>
-                                <span class="status status-{{ $transaction->status }}">
-                                    {{ ucfirst($transaction->status) }}
+                                @php
+                                    $status = strtolower($transaction->status ?? 'pending');
+                                @endphp
+
+                                <span class="status status-{{ $status }}">
+                                    {{ ucfirst($status) }}
                                 </span>
                             </td>
 
                             <td>
                                 <a
                                     href="{{ route('admin.transactions.show', $transaction->id) }}"
-                                    class="detail"
+                                    class="detail-link"
                                 >
-                                    Detail
+                                    Lihat Detail
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="empty">
-                                Belum ada data transaksi.
+                            <td colspan="7" class="empty-row">
+                                @if(request('search'))
+                                    Tidak ditemukan transaksi yang sesuai dengan pencarian.
+                                @else
+                                    Belum ada data transaksi.
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -251,24 +315,16 @@
             </table>
         </div>
 
+        <div class="table-footer">
+            Menampilkan {{ $transactions->firstItem() ?? 0 }}
+            - {{ $transactions->lastItem() ?? 0 }}
+            dari {{ $transactions->total() }} transaksi.
+        </div>
+
         <div class="pagination">
-            {{ $transactions->links() }}
+            {{ $transactions->withQueryString()->links() }}
         </div>
 
     </div>
 </div>
-
-<script>
-    document.getElementById('searchTransaction').addEventListener('input', function () {
-        const keyword = this.value.toLowerCase();
-        const rows = document.querySelectorAll('#transactionTable tbody tr');
-
-        rows.forEach(function (row) {
-            const text = row.textContent.toLowerCase();
-            row.style.display = text.includes(keyword) ? '' : 'none';
-        });
-    });
-</script>
-
-</body>
-</html>
+@endsection

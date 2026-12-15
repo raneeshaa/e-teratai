@@ -92,6 +92,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/finance', [FinanceController::class, 'index'])
             ->name('finance.index');
 
+        Route::get('/finance/transactions', [FinanceController::class, 'transactions'])
+            ->name('finance.transactions');
+
+        Route::get('/finance/recap', [FinanceController::class, 'recap'])
+            ->name('finance.recap');
+
         Route::get('/finance/{id}', [FinanceController::class, 'show'])
             ->name('finance.show');
 
@@ -108,6 +114,9 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/reports', [ReportController::class, 'index'])
             ->name('reports.index');
+
+        Route::get('/reports/export', [ReportController::class, 'export'])
+            ->name('reports.export');
 
 
         // =================================================
@@ -164,20 +173,17 @@ Route::middleware(['auth', 'role:tenant'])
         Route::post('/ticket-bookings', [TicketBookingController::class, 'store'])
             ->name('ticket-bookings.store');
 
-        // Riwayat Pemesanan Tiket
-        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
-            ->name('ticket-bookings.history');
-
-        // Detail Booking Tiket
         Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
             ->name('ticket-bookings.show');
+
+        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
+            ->name('ticket-bookings.history');
 
 
         // =================================================
         // INFORMASI LAHAN
         // =================================================
 
-        // Informasi Lahan
         Route::resource('lands', LandController::class)
             ->only(['index', 'show']);
 
