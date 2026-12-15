@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class LandController extends Controller
 {
-    // Menampilkan daftar lahan yang tersedia
     public function index(Request $request)
     {
         $lands = Land::query()
@@ -26,7 +25,6 @@ class LandController extends Controller
         return view('tenant.lands.index', compact('lands'));
     }
 
-    // Menampilkan detail lahan
     public function show(Land $land)
     {
         return view('tenant.lands.show', compact('land'));
