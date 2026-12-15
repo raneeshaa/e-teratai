@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TicketBooking extends Model
 {
@@ -45,8 +45,11 @@ class TicketBooking extends Model
         return $this->belongsTo(TicketSession::class);
     }
 
-    public function eTicket(): HasOne
+    public function eTickets(): HasMany
     {
-        return $this->hasOne(ETicket::class);
+        return $this->hasMany(
+            ETicket::class,
+            'ticket_booking_id'
+        );
     }
 }

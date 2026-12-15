@@ -164,17 +164,20 @@ Route::middleware(['auth', 'role:tenant'])
         Route::post('/ticket-bookings', [TicketBookingController::class, 'store'])
             ->name('ticket-bookings.store');
 
-        Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
-            ->name('ticket-bookings.show');
-
+        // Riwayat Pemesanan Tiket
         Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
             ->name('ticket-bookings.history');
+
+        // Detail Booking Tiket
+        Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
+            ->name('ticket-bookings.show');
 
 
         // =================================================
         // INFORMASI LAHAN
         // =================================================
 
+        // Informasi Lahan
         Route::resource('lands', LandController::class)
             ->only(['index', 'show']);
 

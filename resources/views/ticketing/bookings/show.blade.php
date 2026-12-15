@@ -172,14 +172,44 @@
             </div>
         @elseif ($booking->payment_status === 'paid')
             <div class="alert alert-success">
-                Pembayaran berhasil. E-Ticket akan tersedia setelah proses
-                penerbitan tiket selesai.
+                <strong>Pembayaran berhasil!</strong>
+                <br>
+                Berikut E-Ticket Anda. Tunjukkan QR Code masing-masing tiket
+                kepada petugas saat kunjungan.
             </div>
         @else
             <div class="alert alert-secondary">
                 Status pembayaran: {{ $booking->payment_status }}
             </div>
         @endif
+        
+        @if ($booking->payment_status === 'paid' && $booking->eTickets->isNotEmpty())
+    <hr class="my-4">
+
+    <h6 class="section-title">E-Ticket Anda</h6>
+
+    <div class="row g-3">
+        @foreach ($booking->eTickets as $index => $ticket)
+            <div class="col-md-6">
+                <div class="border rounded-3 p-3 text-center">
+                    <h6 class="fw-bold">Tiket {{ $index + 1 }}</h6>
+
+                    <p class="text-muted mb-2">
+                        {{ $ticket->ticket_code }}
+                    </p>
+
+                    <div class="my-3">
+                        {!! QrCode::format('svg')->size(180)->generate($ticket->qr_token) !!}
+                    </div>
+
+                    <span class="badge bg-success">
+                        {{ ucfirst($ticket->status) }}
+                    </span>
+                </div>
+            </div>
+        @endforeach
+    </div>
+@endif
 
         <div class="d-flex justify-content-between gap-2 mt-4">
             <a href="{{ route('tenant.ticket-bookings.index') }}"
