@@ -25,6 +25,7 @@
             background: #173f35;
             color: white;
             padding: 25px 18px;
+            overflow-y: auto;
         }
 
         .brand {
@@ -46,6 +47,7 @@
             padding: 13px 12px;
             border-radius: 7px;
             margin-bottom: 5px;
+            transition: background 0.2s;
         }
 
         .sidebar a.active,
@@ -62,6 +64,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
             margin-bottom: 35px;
         }
 
@@ -69,11 +72,32 @@
             font-size: 24px;
         }
 
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
         .user {
             background: white;
             padding: 12px 18px;
             border-radius: 8px;
             box-shadow: 0 2px 8px #00000008;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #bb2d3b;
         }
 
         .welcome {
@@ -157,6 +181,20 @@
             .cards {
                 grid-template-columns: 1fr;
             }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar-right {
+                flex-wrap: wrap;
+            }
+
+            .user,
+            .logout-btn {
+                padding: 10px 12px;
+            }
         }
     </style>
 </head>
@@ -172,16 +210,39 @@
             <span>Dashboard</span>
         </a>
 
-        <a href="#"><span>Manajemen Pengguna</span></a>
-        <a href="#"><span>Data Properti</span></a>
-        <a href="#"><span>Pengajuan Sewa</span></a>
-        <a href="#"><span>Pembayaran</span></a>
-        <a href="#"><span>Tiket Pengaduan</span></a>
+        <a href="{{ route('admin.transactions.index') }}">
+            <span>Manajemen Transaksi</span>
+        </a>
 
-        <p>LAINNYA</p>
+        <a href="{{ route('admin.finance.index') }}">
+            <span>Manajemen Keuangan</span>
+        </a>
 
-        <a href="#"><span>Laporan</span></a>
-        <a href="#"><span>Pengaturan</span></a>
+        <p>MENU LAINNYA</p>
+
+        <a href="#">
+            <span>Manajemen Pengguna</span>
+        </a>
+
+        <a href="#">
+            <span>Data Properti</span>
+        </a>
+
+        <a href="#">
+            <span>Pengajuan Sewa</span>
+        </a>
+
+        <a href="#">
+            <span>Tiket Pengaduan</span>
+        </a>
+
+        <a href="{{ route('admin.reports.index') }}">
+            <span>Laporan</span>
+        </a>
+
+        <a href="{{ route('admin.profile.index') }}">
+            <span>Profil Saya</span>
+        </a>
     </aside>
 
     <main class="main">
@@ -189,9 +250,24 @@
         <header class="topbar">
             <h2>Dashboard</h2>
 
-            <div class="user">
-                Administrator:
-                <strong>{{ $user->name }}</strong>
+            <div class="topbar-right">
+
+                <div class="user">
+                    Administrator:
+                    <strong>{{ $user->name }}</strong>
+                </div>
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="logout-btn"
+                        onclick="return confirm('Apakah Anda yakin ingin logout?')">
+                        Logout
+                    </button>
+                </form>
+
             </div>
         </header>
 
@@ -231,10 +307,12 @@
 
         <section class="section">
             <h3>Informasi Sistem</h3>
+
             <p>
                 Anda sedang mengakses panel administrator E-Teratai.
-                Gunakan menu navigasi untuk mengelola pengguna,
-                properti, pengajuan sewa, pembayaran, dan pengaduan.
+                Gunakan menu navigasi untuk mengelola transaksi,
+                keuangan, pengguna, properti, pengajuan sewa,
+                pengaduan, laporan, dan profil administrator.
             </p>
         </section>
 
@@ -242,4 +320,3 @@
 
 </body>
 </html>
-

@@ -1,14 +1,14 @@
 @extends('layouts.guest')
 
-@section('title', 'Register')
+@section('title', 'Daftar Akun E-Teratai')
 
 @section('content')
 
 <div class="card auth-card shadow p-4">
 
     <div class="text-center mb-4">
-        <h3 class="fw-bold">Register</h3>
-        <p class="text-muted">Buat akun baru Anda</p>
+        <h3 class="fw-bold">Daftar Akun E-Teratai</h3>
+        <p class="text-muted">Buat akun Tenant baru</p>
     </div>
 
     @if($errors->any())
@@ -21,7 +21,7 @@
         </div>
     @endif
 
-    <form action="{{ route('register') }}" method="POST">
+    <form action="{{ route('register.store') }}" method="POST">
         @csrf
 
         <div class="mb-3">
@@ -30,7 +30,7 @@
                    name="name"
                    class="form-control"
                    value="{{ old('name') }}"
-                   placeholder="Masukkan nama"
+                   placeholder="Masukkan nama lengkap"
                    required>
         </div>
 
@@ -42,6 +42,15 @@
                    value="{{ old('email') }}"
                    placeholder="Masukkan email"
                    required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nomor Telepon</label>
+            <input type="text"
+                   name="phone"
+                   class="form-control"
+                   value="{{ old('phone') }}"
+                   placeholder="Masukkan nomor telepon">
         </div>
 
         <div class="mb-3">
