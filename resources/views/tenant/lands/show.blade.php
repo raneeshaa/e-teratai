@@ -1,4 +1,3 @@
-
 @extends('layouts.tenant')
 
 @section('title', 'Detail Lahan')
@@ -10,7 +9,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h4 class="fw-bold mb-1">Detail Lahan</h4>
-            <p class="text-muted mb-0">Informasi lengkap lahan yang akan disewa.</p>
+            <p class="text-muted mb-0">
+                Informasi lengkap lahan yang akan disewa.
+            </p>
         </div>
 
         <a href="{{ route('tenant.lands.index') }}"
@@ -35,14 +36,14 @@
 
                             <h3 class="fw-bold">{{ $land->name }}</h3>
 
-                            <p class="text-muted">
+                            <p class="text-muted mb-0">
                                 <i class="fas fa-map-marker-alt me-1"></i>
-                                Zona {{ $land->zone }}
+                                Zona {{ $land->zone ?? '-' }}
                             </p>
                         </div>
 
-                        <span class="badge bg-success">
-                            {{ ucfirst($land->status) }}
+                        <span class="badge {{ $land->status === 'tersedia' ? 'bg-success' : 'bg-secondary' }}">
+                            {{ ucfirst(str_replace('_', ' ', $land->status)) }}
                         </span>
                     </div>
 
@@ -51,14 +52,19 @@
                     <h6 class="fw-bold mb-3">Informasi Lahan</h6>
 
                     <div class="row g-3">
+
                         <div class="col-md-6">
                             <small class="text-muted">Luas Lahan</small>
-                            <div class="fw-semibold">{{ $land->area }} m²</div>
+                            <div class="fw-semibold">
+                                {{ number_format($land->area, 0, ',', '.') }} m&sup2;
+                            </div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Dimensi</small>
-                            <div class="fw-semibold">{{ $land->dimension ?? '-' }}</div>
+                            <div class="fw-semibold">
+                                {{ $land->dimension ?? '-' }}
+                            </div>
                         </div>
 
                         <div class="col-md-6">
@@ -71,9 +77,17 @@
                         <div class="col-md-6">
                             <small class="text-muted">Minimal Durasi Sewa</small>
                             <div class="fw-semibold">
-                                {{ $land->min_duration_months }} Bulan
+                                {{ $land->min_duration_days }} Hari
                             </div>
                         </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Tanggal Tersedia</small>
+                            <div class="fw-semibold">
+                                {{ $land->available_at ? $land->available_at->format('d M Y') : 'Saat ini' }}
+                            </div>
+                        </div>
+
                     </div>
 
                     <hr>
@@ -93,24 +107,43 @@
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4">
 
-                    <h6 class="fw-bold mb-3">Informasi Harga Sewa</h6>
+                    <h6 class="fw-bold mb-3">
+                        Informasi Harga Sewa
+                    </h6>
 
-                    <small class="text-muted">Harga per Bulan</small>
+                    <small class="text-muted">Harga per Hari</small>
 
                     <h3 class="fw-bold text-success mb-3">
-                        Rp {{ number_format($land->monthly_price, 0, ',', '.') }}
+                        Rp {{ number_format($land->daily_price, 0, ',', '.') }}
                     </h3>
 
-                    <div class="alert alert-success">
-                        <i class="fas fa-check-circle me-1"></i>
-                        Lahan ini tersedia untuk diajukan penyewaannya.
-                    </div>
+                    @if ($land->status === 'tersedia')
 
-                    <a href="{{ route('tenant.rentals.create', ['land_id' => $land->id]) }}"
-                       class="btn btn-success w-100">
-                        <i class="fas fa-file-signature me-1"></i>
-                        Ajukan Sewa Lahan Ini
-                    </a>
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-1"></i>
+                            Lahan ini tersedia untuk diajukan penyewaannya.
+                        </div>
+
+                        <a href="{{ route('tenant.rentals.create', ['land_id' => $land->id]) }}"
+                           class="btn btn-success w-100">
+                            <i class="fas fa-file-signature me-1"></i>
+                            Ajukan Sewa Lahan Ini
+                        </a>
+
+                    @else
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-circle me-1"></i>
+                            Lahan ini belum tersedia untuk disewa.
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-secondary w-100"
+                                disabled>
+                            Lahan Tidak Tersedia
+                        </button>
+
+                    @endif
 
                 </div>
             </div>
