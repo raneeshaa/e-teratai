@@ -8,6 +8,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 
 // Tenant Controllers
 use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
@@ -17,7 +19,8 @@ use App\Http\Controllers\Tenant\LandController;
 use App\Http\Controllers\Tenant\RentalController;
 use App\Http\Controllers\Tenant\PaymentController;
 use App\Http\Controllers\Tenant\ETicketController;
-use App\Http\Controllers\Tenant\ProfileController;
+use App\Http\Controllers\Tenant\ProfileController as TenantProfileController;
+
 
 // =====================================================
 // PUBLIC ROUTES
@@ -26,6 +29,7 @@ use App\Http\Controllers\Tenant\ProfileController;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
 
 // =====================================================
 // AUTHENTICATION ROUTES
@@ -46,10 +50,15 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 });
 
-// Logout
+
+// =====================================================
+// LOGOUT
+// =====================================================
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
 
 // =====================================================
 // ADMIN ROUTES
@@ -64,38 +73,61 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
+
         // =================================================
         // MANAJEMEN TRANSAKSI
         // =================================================
 
-        // Daftar transaksi
         Route::get('/transactions', [TransactionController::class, 'index'])
             ->name('transactions.index');
 
-        // Detail transaksi
         Route::get('/transactions/{id}', [TransactionController::class, 'show'])
             ->name('transactions.show');
+
 
         // =================================================
         // MANAJEMEN KEUANGAN
         // =================================================
 
-        // Daftar pembayaran
         Route::get('/finance', [FinanceController::class, 'index'])
             ->name('finance.index');
 
-        // Detail pembayaran
         Route::get('/finance/{id}', [FinanceController::class, 'show'])
             ->name('finance.show');
 
-        // Verifikasi pembayaran
         Route::patch('/finance/{id}/verify', [FinanceController::class, 'verify'])
             ->name('finance.verify');
 
-        // Penolakan pembayaran
         Route::patch('/finance/{id}/reject', [FinanceController::class, 'reject'])
             ->name('finance.reject');
+
+
+        // =================================================
+        // MANAJEMEN LAPORAN
+        // =================================================
+
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+
+
+        // =================================================
+        // ADMIN PROFILE
+        // =================================================
+
+        Route::get('/profile', [AdminProfileController::class, 'index'])
+            ->name('profile.index');
+
+        Route::get('/profile/edit', [AdminProfileController::class, 'edit'])
+            ->name('profile.edit');
+
+        Route::put('/profile', [AdminProfileController::class, 'update'])
+            ->name('profile.update');
+
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])
+            ->name('profile.password');
+
     });
+
 
 // =====================================================
 // TENANT ROUTES
@@ -110,11 +142,19 @@ Route::middleware(['auth', 'role:tenant'])
         Route::get('/dashboard', [TenantDashboardController::class, 'index'])
             ->name('dashboard');
 
-        // Ticket / Pengaduan
+
+        // =================================================
+        // TICKET / PENGADUAN
+        // =================================================
+
         Route::resource('tickets', TicketController::class)
             ->only(['index', 'create', 'store', 'show']);
-        
-        // Ticket Booking
+
+
+        // =================================================
+        // TICKET BOOKING
+        // =================================================
+
         Route::get('/ticket-bookings', [TicketBookingController::class, 'index'])
             ->name('ticket-bookings.index');
 
@@ -124,39 +164,62 @@ Route::middleware(['auth', 'role:tenant'])
         Route::post('/ticket-bookings', [TicketBookingController::class, 'store'])
             ->name('ticket-bookings.store');
 
+        // Riwayat Pemesanan Tiket
+        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
+            ->name('ticket-bookings.history');
+
+        // Detail Booking Tiket
         Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
             ->name('ticket-bookings.show');
 
-        // Riwayat Pemesanan Tiket
-        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
-             ->name('ticket-bookings.history');
+
+        // =================================================
+        // INFORMASI LAHAN
+        // =================================================
 
         // Informasi Lahan
         Route::resource('lands', LandController::class)
             ->only(['index', 'show']);
 
-        // Penyewaan
+
+        // =================================================
+        // PENYEWAAN
+        // =================================================
+
         Route::resource('rentals', RentalController::class)
             ->only(['index', 'create', 'store', 'show']);
 
-        // Pembayaran
+
+        // =================================================
+        // PEMBAYARAN
+        // =================================================
+
         Route::resource('payments', PaymentController::class)
             ->only(['index', 'create', 'store', 'show']);
 
-        // E-Ticket
+
+        // =================================================
+        // E-TICKET
+        // =================================================
+
         Route::resource('etickets', ETicketController::class)
             ->only(['index', 'show']);
 
-        // Profil
-        Route::get('/profile', [ProfileController::class, 'index'])
+
+        // =================================================
+        // TENANT PROFILE
+        // =================================================
+
+        Route::get('/profile', [TenantProfileController::class, 'index'])
             ->name('profile.index');
 
-        Route::get('/profile/edit', [ProfileController::class, 'edit'])
+        Route::get('/profile/edit', [TenantProfileController::class, 'edit'])
             ->name('profile.edit');
 
-        Route::put('/profile', [ProfileController::class, 'update'])
+        Route::put('/profile', [TenantProfileController::class, 'update'])
             ->name('profile.update');
 
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        Route::put('/profile/password', [TenantProfileController::class, 'updatePassword'])
             ->name('profile.password');
+
     });

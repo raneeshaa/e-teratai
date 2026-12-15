@@ -1,3 +1,4 @@
+
 @extends('layouts.guest')
 
 @section('title', 'Login | E-Teratai')
@@ -17,7 +18,7 @@
         </div>
     @endif
 
-<form action="{{ route('login.process') }}" method="POST">
+    <form action="{{ route('login.process') }}" method="POST">
         @csrf
 
         <div class="form-group">
@@ -53,7 +54,7 @@
     <div class="footer">
         Belum memiliki akun?
         <a href="{{ route('register') }}">Daftar sekarang</a>
-        <p>© 2026 E-Teratai. All Rights Reserved.</p>
+        <p>&copy; 2026 E-Teratai. All Rights Reserved.</p>
     </div>
 
 </div>

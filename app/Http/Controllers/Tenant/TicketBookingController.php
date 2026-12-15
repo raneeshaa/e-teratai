@@ -33,7 +33,7 @@ class TicketBookingController extends Controller
     {
         abort_unless($session->is_active, 404);
 
-        abort_if($session->visit_date->isPast(), 404);
+        abort_if($session->visit_date->isBefore(today()), 404);
 
         return view('ticketing.bookings.create', compact('session'));
     }
@@ -57,7 +57,7 @@ class TicketBookingController extends Controller
             )->lockForUpdate()->firstOrFail();
 
             if (!$session->is_active ||
-                $session->visit_date->isPast()) {
+                $session->visit_date->isBefore(today())) {
                 throw ValidationException::withMessages([
                     'ticket_session_id' => 'Sesi kunjungan tidak tersedia.',
                 ]);
@@ -105,7 +105,7 @@ class TicketBookingController extends Controller
     {
         abort_unless($booking->user_id === Auth::id(), 403);
 
-        $booking->load(['ticketSession', 'eTicket']);
+        $booking->load(['ticketSession', 'eTickets']);
 
         return view('ticketing.bookings.show', compact('booking'));
     }
