@@ -1,3 +1,4 @@
+
 @import 'tailwindcss';
 @import './variables.css';
 
@@ -10,18 +11,331 @@
         'Noto Color Emoji';
 }
 
-/* Guest Layout */
+/* ========================================
+   E-TERATAI GLOBAL DESIGN SYSTEM
+   ======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-primary);
+    color: var(--color-text);
+    background: var(--color-background);
+    line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--color-primary-hover);
+}
+
+/* ========================================
+   SHARED COMPONENTS
+   Gunakan prefix et- untuk menghindari
+   konflik dengan Bootstrap.
+   ======================================== */
+
+/* Buttons */
+.et-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.et-btn-primary {
+    background: var(--color-primary);
+    color: var(--color-text-light);
+}
+
+.et-btn-primary:hover {
+    background: var(--color-primary-hover);
+    color: var(--color-text-light);
+}
+
+.et-btn-accent {
+    background: var(--color-accent);
+    color: var(--color-primary-dark);
+}
+
+.et-btn-accent:hover {
+    background: var(--color-accent-hover);
+}
+
+.et-btn-outline {
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.et-btn-outline:hover {
+    background: var(--color-primary-light);
+}
+
+/* Cards */
+.et-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--spacing-lg);
+}
+
+.et-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* Form Controls */
+.et-form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.et-form-label {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text);
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+}
+
+.et-form-control {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+.et-form-control:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(23, 79, 64, 0.12);
+}
+
+/* Tables */
+.et-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.et-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.et-table th,
+.et-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.et-table th {
+    background: var(--color-surface-soft);
+    color: var(--color-primary-dark);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.et-table tbody tr:hover {
+    background: var(--color-background);
+}
+
+/* Status Badges */
+.et-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+}
+
+.et-badge-success {
+    color: var(--color-success);
+    background: var(--color-success-light);
+}
+
+.et-badge-warning {
+    color: var(--color-warning);
+    background: var(--color-warning-light);
+}
+
+.et-badge-danger {
+    color: var(--color-danger);
+    background: var(--color-danger-light);
+}
+
+.et-badge-info {
+    color: var(--color-info);
+    background: var(--color-info-light);
+}
+
+/* ========================================
+   APPLICATION LAYOUT
+   Gunakan pada layout bersama setelah
+   markup Blade disesuaikan.
+   ======================================== */
+
+.et-app-shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--color-background);
+}
+
+.et-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1000;
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    padding: 24px 18px;
+    overflow-y: auto;
+    background: var(--color-primary-dark);
+    color: var(--color-text-light);
+}
+
+.et-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    color: var(--color-text-light);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.et-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    border-radius: var(--radius-md);
+    color: rgba(255, 255, 255, 0.78);
+    transition: var(--transition-fast);
+}
+
+.et-sidebar-link:hover,
+.et-sidebar-link.active {
+    background: rgba(255, 255, 255, 0.13);
+    color: var(--color-text-light);
+}
+
+.et-sidebar-link.active {
+    border-left: 3px solid var(--color-accent);
+}
+
+.et-app-main {
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+}
+
+.et-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--navbar-height);
+    padding: 12px 28px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.et-content {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.et-page-title {
+    margin: 0 0 6px;
+    color: var(--color-primary-dark);
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+}
+
+.et-page-subtitle {
+    margin: 0 0 24px;
+    color: var(--color-text-muted);
+}
+
+/* Dashboard statistic cards */
+.et-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.et-stat-card {
+    padding: 22px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.et-stat-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.et-stat-value {
+    margin-top: 8px;
+    color: var(--color-primary);
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+}
+
+/* ========================================
+   GUEST LAYOUT
+   ======================================== */
+
 .guest-page {
+    min-height: 100vh;
     background: var(--color-background);
     color: var(--color-text);
-    min-height: 100vh;
 }
 
 .guest-container {
-    min-height: 100vh;
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+    min-height: 100vh;
     padding: 24px;
 }
 
@@ -34,7 +348,10 @@
     box-shadow: var(--shadow-md);
 }
 
-/* Login Page */
+/* ========================================
+   LOGIN PAGE
+   ======================================== */
+
 .login-container {
     width: 100%;
     max-width: 420px;
@@ -45,17 +362,17 @@
 }
 
 .login-container .brand {
-    text-align: center;
+    margin-bottom: 10px;
     color: var(--color-primary);
     font-size: 28px;
     font-weight: 700;
-    margin-bottom: 10px;
+    text-align: center;
 }
 
 .login-container .subtitle {
-    text-align: center;
-    color: var(--color-text-muted);
     margin-bottom: 30px;
+    color: var(--color-text-muted);
+    text-align: center;
 }
 
 .login-container .form-group {
@@ -65,8 +382,8 @@
 .login-container label {
     display: block;
     margin-bottom: 8px;
-    font-weight: 600;
     color: var(--color-text);
+    font-weight: 600;
 }
 
 .login-container input {
@@ -76,11 +393,12 @@
     border-radius: var(--radius-sm);
     outline: none;
     font-size: 14px;
+    transition: var(--transition-fast);
 }
 
 .login-container input:focus {
     border-color: var(--color-primary-hover);
-    box-shadow: 0 0 0 3px rgba(40, 107, 85, 0.1);
+    box-shadow: 0 0 0 3px rgba(23, 79, 64, 0.12);
 }
 
 .login-container .btn-login {
@@ -89,11 +407,11 @@
     border: none;
     border-radius: var(--radius-sm);
     background: var(--color-primary);
-    color: white;
+    color: var(--color-text-light);
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: var(--transition-fast);
 }
 
 .login-container .btn-login:hover {
@@ -101,10 +419,10 @@
 }
 
 .login-container .footer {
-    text-align: center;
     margin-top: 25px;
     color: var(--color-text-muted);
     font-size: 13px;
+    text-align: center;
 }
 
 .login-container .footer a {
@@ -117,8 +435,60 @@
     text-decoration: underline;
 }
 
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 992px) {
+    .et-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .et-sidebar {
+        width: 220px;
+    }
+
+    .et-app-main {
+        width: calc(100% - 220px);
+        margin-left: 220px;
+    }
+}
+
+@media (max-width: 768px) {
+    .et-sidebar {
+        position: static;
+        width: 100%;
+        min-height: auto;
+    }
+
+    .et-app-shell {
+        flex-direction: column;
+    }
+
+    .et-app-main {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .et-content {
+        padding: 20px 16px;
+    }
+
+    .et-topbar {
+        padding: 12px 16px;
+    }
+}
+
 @media (max-width: 480px) {
     .login-container {
         padding: 28px 22px;
+    }
+
+    .et-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .et-page-title {
+        font-size: var(--font-size-xl);
     }
 }
