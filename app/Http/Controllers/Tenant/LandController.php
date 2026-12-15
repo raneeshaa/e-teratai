@@ -8,21 +8,25 @@ use Illuminate\Http\Request;
 
 class LandController extends Controller
 {
-    // Menampilkan semua lahan yang tersedia
+    // Menampilkan daftar lahan yang tersedia
     public function index(Request $request)
     {
-        $lands = Land::where('status', 'available')
+        $lands = Land::query()
+            ->where('status', 'tersedia')
             ->when($request->search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('zone', 'like', "%{$search}%");
+                });
             })
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('tenant.lands.index', compact('lands'));
     }
 
-    // Detail lahan
+    // Menampilkan detail lahan
     public function show(Land $land)
     {
         return view('tenant.lands.show', compact('land'));
