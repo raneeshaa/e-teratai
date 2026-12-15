@@ -3,17 +3,16 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
-use App\Models\Rental;
 use App\Models\Land;
+use App\Models\Rental;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
 
 class RentalController extends Controller
 {
-    // Menampilkan riwayat penyewaan
+    // Riwayat pengajuan sewa tenant
     public function index()
     {
         $rentals = Rental::where('user_id', Auth::id())
@@ -24,66 +23,84 @@ class RentalController extends Controller
         return view('tenant.rentals.index', compact('rentals'));
     }
 
-    // Form penyewaan
-    public function create(Land $land)
+    // Form pengajuan sewa
+    public function create(Request $request)
     {
-        abort_unless($land->status === 'available', 404);
+        $land = Land::whereKey($request->query('land_id'))
+            ->where('status', 'tersedia')
+            ->firstOrFail();
 
         return view('tenant.rentals.create', compact('land'));
     }
 
-    // Menyimpan pengajuan penyewaan
+    // Menyimpan pengajuan sewa
     public function store(Request $request)
     {
+
+
         $validated = $request->validate([
-            'land_id' => 'required|exists:lands,id',
-            'start_date' => 'required|date|after_or_equal:today',
-            'end_date' => 'required|date|after:start_date',
+            'land_id' => ['required', 'exists:lands,id'],
+            'start_date' => ['required', 'date', 'after_or_equal:today'],
+            'duration_days' => ['required', 'integer', 'min:1'],
+            'responsible_name' => ['required', 'string', 'max:255'],
+            'nik' => ['required', 'string', 'max:16'],
+            'business_name' => ['required', 'string', 'max:255'],
+            'business_category' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
+            'email' => ['required', 'email', 'max:255'],
+            'plan_description' => ['nullable', 'string'],
         ]);
 
         $rental = DB::transaction(function () use ($validated) {
-
             $land = Land::whereKey($validated['land_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($land->status !== 'available') {
+            if ($land->status !== 'tersedia') {
                 throw ValidationException::withMessages([
-                    'land_id' => 'Lahan sudah tidak tersedia.',
+                    'land_id' => 'Area yang dipilih sudah tidak tersedia.',
                 ]);
             }
 
-            $start = Carbon::parse($validated['start_date']);
-            $end = Carbon::parse($validated['end_date']);
+            if ($validated['duration_days'] < $land->min_duration_days) {
+                throw ValidationException::withMessages([
+                    'duration_days' => 'Durasi sewa kurang dari batas minimal.',
+                ]);
+            }
 
-            // Asumsi harga sewa dihitung per bulan.
-            $months = max(1, (int) ceil($start->diffInDays($end) / 30));
+            $estimatedTotal = $land->daily_price * $validated['duration_days'];
 
             $rental = Rental::create([
                 'user_id' => Auth::id(),
                 'land_id' => $land->id,
+                'registration_number' => 'SWL-' . now()->format('YmdHis'),
+                'responsible_name' => $validated['responsible_name'],
+                'nik' => $validated['nik'],
+                'business_name' => $validated['business_name'],
+                'business_category' => $validated['business_category'],
+                'phone' => $validated['phone'],
+                'email' => $validated['email'],
                 'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
-                'total_price' => $land->price_per_month * $months,
-                'status' => 'pending',
+                'duration_months' => 1,
+                'duration_days' => $validated['duration_days'],
+                'estimated_total' => $estimatedTotal,
+                'plan_description' => $validated['plan_description'] ?? null,
+                'status' => 'menunggu_verifikasi',
+                'submitted_at' => now(),
             ]);
-
-            // Status lahan diubah setelah pengajuan dibuat.
-            // Admin perlu mengembalikannya jika pengajuan ditolak.
-            $land->update(['status' => 'reserved']);
 
             return $rental;
         });
 
         return redirect()
             ->route('tenant.rentals.show', $rental->id)
-            ->with('success', 'Pengajuan sewa berhasil dibuat.');
+            ->with('success', 'Pengajuan sewa berhasil dikirim.');
     }
 
-    // Detail penyewaan
+    // Detail pengajuan sewa
     public function show(Rental $rental)
     {
-        abort_unless($rental->user_id == Auth::id(), 403);
+        abort_unless($rental->user_id === Auth::id(), 403);
 
         $rental->load('land');
 

@@ -13,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
     'name',
     'email',
     'phone',
+    'address',
     'role',
     'password',
 ])]
@@ -26,25 +27,16 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /**
-     * Check whether user is administrator.
-     */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
 
-    /**
-     * Check whether user is tenant.
-     */
     public function isTenant(): bool
     {
         return $this->role === 'tenant';
     }
 
-    /**
-     * Get the attributes that should be cast.
-     */
     protected function casts(): array
     {
         return [
@@ -53,9 +45,6 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Get transactions owned by this user.
-     */
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'tenant_id');
