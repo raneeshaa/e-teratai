@@ -360,6 +360,9 @@
                             </div>
                         </div>
 
+
+                        <hr>
+
                         {{-- RENCANA KEGIATAN --}}
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
@@ -375,13 +378,12 @@
                         </div>
 
                         <button
-                            type="submit"
-                            id="submit-button"
-                            class="btn btn-success w-100"
-                        >
-                            <i class="fas fa-paper-plane me-1"></i>
-                            Kirim Pengajuan Sewa
-                        </button>
+                        type="submit"
+                        id="submit-button"
+                        class="btn btn-success w-100">
+                        <i class="fas fa-arrow-right me-1"></i>
+                        Simpan dan Lanjut ke Upload Dokumen
+                    </button>
 
                     </div>
                 </div>

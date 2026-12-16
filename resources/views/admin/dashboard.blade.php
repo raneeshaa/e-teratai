@@ -472,33 +472,29 @@
 
             <div class="card">
                 <p class="card-label">Total Transaksi</p>
-
                 <div class="card-value">
                     {{ number_format($summary['total_transactions'], 0, ',', '.') }}
                 </div>
             </div>
 
             <div class="card">
-                <p class="card-label">Total Pendapatan Terverifikasi</p>
+                <p class="card-label">Pendapatan Tiket Tower</p>
+                <div class="card-value">
+                    Rp {{ number_format($summary['ticket_revenue'], 0, ',', '.') }}
+                </div>
+            </div>
 
+            <div class="card">
+                <p class="card-label">Pendapatan Sewa Lahan</p>
+                <div class="card-value">
+                    Rp {{ number_format($summary['land_revenue'], 0, ',', '.') }}
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="card-label">Total Pemasukan Tercatat</p>
                 <div class="card-value">
                     Rp {{ number_format($summary['total_income'], 0, ',', '.') }}
-                </div>
-            </div>
-
-            <div class="card">
-                <p class="card-label">Pembayaran Tertunda</p>
-
-                <div class="card-value">
-                    {{ number_format($summary['pending_payments'], 0, ',', '.') }}
-                </div>
-            </div>
-
-            <div class="card">
-                <p class="card-label">Pengajuan Perlu Tindak Lanjut</p>
-
-                <div class="card-value">
-                    {{ number_format($summary['active_applications'], 0, ',', '.') }}
                 </div>
             </div>
 
@@ -509,10 +505,10 @@
 
             <div class="card">
 
-                <h3 class="section-title">Grafik Pendapatan</h3>
+                <h3 class="section-title">Grafik Pendapatan Mingguan</h3>
 
                 <p class="muted">
-                    Pendapatan terverifikasi selama enam bulan terakhir
+                    Perbandingan pendapatan tiket tower dan penyewaan lahan selama minggu berjalan.
                 </p>
 
                 <div class="chart">
@@ -552,16 +548,28 @@
                 </p>
 
                 <div class="revenue-item">
-                    <span>Pendapatan terverifikasi</span>
+                    <span>Pendapatan Tiket Tower</span>
+                    <strong>
+                        Rp {{ number_format($summary['ticket_revenue'], 0, ',', '.') }}
+                    </strong>
+                </div>
 
+                <div class="revenue-item">
+                    <span>Pendapatan Sewa Lahan</span>
+                    <strong>
+                        Rp {{ number_format($summary['land_revenue'], 0, ',', '.') }}
+                    </strong>
+                </div>
+
+                <div class="revenue-item">
+                    <span>Total Pemasukan</span>
                     <strong>
                         Rp {{ number_format($summary['total_income'], 0, ',', '.') }}
                     </strong>
                 </div>
 
                 <div class="revenue-item">
-                    <span>Pembayaran menunggu</span>
-
+                    <span>Pembayaran Menunggu Konfirmasi</span>
                     <strong>
                         {{ number_format($summary['pending_payments'], 0, ',', '.') }}
                         pembayaran
@@ -569,18 +577,9 @@
                 </div>
 
                 <div class="revenue-item">
-                    <span>Nominal menunggu verifikasi</span>
-
+                    <span>Nominal Menunggu Konfirmasi</span>
                     <strong>
                         Rp {{ number_format($pendingPaymentAmount, 0, ',', '.') }}
-                    </strong>
-                </div>
-
-                <div class="revenue-item">
-                    <span>Total transaksi</span>
-
-                    <strong>
-                        {{ number_format($summary['total_transactions'], 0, ',', '.') }}
                     </strong>
                 </div>
 

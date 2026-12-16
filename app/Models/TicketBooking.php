@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TicketBooking extends Model
 {
-    protected $fillable = [
+        protected $fillable = [
         'order_code',
         'user_id',
         'ticket_session_id',
@@ -22,6 +22,7 @@ class TicketBooking extends Model
         'total_amount',
         'payment_status',
         'payment_reference',
+        'snap_token',
         'paid_at',
         'expires_at',
     ];

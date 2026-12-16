@@ -16,9 +16,7 @@ use Illuminate\Http\RedirectResponse;
 class FinanceController extends Controller
 {
     /**
-     * =========================================================
      * 1. RINGKASAN KEUANGAN
-     * =========================================================
      */
     public function index(Request $request): View
     {
@@ -33,9 +31,12 @@ class FinanceController extends Controller
         $endDate = $validated['end_date']
             ?? now()->endOfMonth()->toDateString();
 
-        // Pembayaran lahan yang telah diverifikasi.
+        // Pembayaran lahan yang sudah diverifikasi.
         $verifiedPayments = Payment::query()
             ->where('status', 'verified')
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('rental_id');
+            })
             ->whereBetween(
                 DB::raw('DATE(COALESCE(payment_date, created_at))'),
                 [$startDate, $endDate]
@@ -49,25 +50,47 @@ class FinanceController extends Controller
                 [$startDate, $endDate]
             );
 
-        $landRevenue = (float) (clone $verifiedPayments)->sum('amount');
+        $landRevenue = (float) (clone $verifiedPayments)
+            ->sum('amount');
 
-        $ticketRevenue = (float) (clone $paidBookings)->sum('total_amount');
+        $ticketRevenue = (float) (clone $paidBookings)
+            ->sum('total_amount');
 
         $totalRevenue = $landRevenue + $ticketRevenue;
 
-        // Pembayaran lahan yang masih menunggu verifikasi.
+        // Pembayaran lahan yang menunggu verifikasi.
+        // Gunakan created_at karena payment_date baru diisi saat diverifikasi.
         $pendingPayments = Payment::query()
             ->where('status', 'pending')
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('rental_id');
+            })
             ->whereBetween(
-                DB::raw('DATE(COALESCE(payment_date, created_at))'),
+                DB::raw('DATE(created_at)'),
                 [$startDate, $endDate]
             );
 
-        $pendingAmount = (float) (clone $pendingPayments)->sum('amount');
+        $pendingAmount = (float) (clone $pendingPayments)
+            ->sum('amount');
+
         $pendingCount = (clone $pendingPayments)->count();
 
+        // Booking tiket yang masih menunggu pembayaran.
+        $pendingTicketCount = TicketBooking::query()
+            ->where('payment_status', 'pending')
+            ->whereBetween(
+                DB::raw('DATE(created_at)'),
+                [$startDate, $endDate]
+            )
+            ->count();
+
+        $pendingCount += $pendingTicketCount;
+
+        // Jumlah transaksi unik yang menghasilkan pendapatan.
         $totalTransactions =
-            (clone $verifiedPayments)->count()
+            (clone $verifiedPayments)
+                ->distinct()
+                ->count('transaction_id')
             + (clone $paidBookings)->count();
 
         // Pendapatan enam bulan terakhir.
@@ -76,17 +99,17 @@ class FinanceController extends Controller
         for ($i = 5; $i >= 0; $i--) {
             $month = now()->subMonths($i);
 
-            $monthStart = $month->copy()->startOfMonth();
-            $monthEnd = $month->copy()->endOfMonth();
+            $monthStart = $month->copy()->startOfMonth()->toDateString();
+            $monthEnd = $month->copy()->endOfMonth()->toDateString();
 
             $monthlyLandRevenue = Payment::query()
                 ->where('status', 'verified')
+                ->whereHas('transaction', function ($query) {
+                    $query->whereNotNull('rental_id');
+                })
                 ->whereBetween(
                     DB::raw('DATE(COALESCE(payment_date, created_at))'),
-                    [
-                        $monthStart->toDateString(),
-                        $monthEnd->toDateString(),
-                    ]
+                    [$monthStart, $monthEnd]
                 )
                 ->sum('amount');
 
@@ -94,10 +117,7 @@ class FinanceController extends Controller
                 ->where('payment_status', 'paid')
                 ->whereBetween(
                     DB::raw('DATE(COALESCE(paid_at, created_at))'),
-                    [
-                        $monthStart->toDateString(),
-                        $monthEnd->toDateString(),
-                    ]
+                    [$monthStart, $monthEnd]
                 )
                 ->sum('total_amount');
 
@@ -114,22 +134,49 @@ class FinanceController extends Controller
         $paymentMethods = (clone $verifiedPayments)
             ->selectRaw("
                 COALESCE(payment_method, 'Tidak diketahui') as method,
-                COUNT(*) as total_transactions,
+                COUNT(DISTINCT transaction_id) as total_transactions,
                 SUM(amount) as total_amount
             ")
             ->groupBy('payment_method')
             ->orderByDesc('total_amount')
             ->get();
+        
+        // Data grafik pendapatan bulanan untuk Blade.
+        $revenueChart = collect($monthlyRevenue)->map(function ($item) {
+            return [
+                'label' => $item['month'],
+                'ticket' => $item['ticket'],
+                'land' => $item['land'],
+                'total' => $item['total'],
+            ];
+        });
+
+        // Total pendapatan lahan sebagai dasar persentase kanal.
+        $channelTotal = (float) $landRevenue;
+
+        // Ubah distribusi metode pembayaran menjadi format yang dibutuhkan Blade.
+        $channels = $paymentMethods->map(function ($item) use ($channelTotal) {
+            $amount = (float) $item->total_amount;
+
+            return [
+                'label' => $item->method,
+                'amount' => $amount,
+                'percentage' => $channelTotal > 0
+                    ? round(($amount / $channelTotal) * 100, 1)
+                    : 0,
+            ];
+        });
 
         $summary = [
             'total_revenue' => $totalRevenue,
-            'land_revenue' => $landRevenue,
-            'ticket_revenue' => $ticketRevenue,
+            'ticket_income' => $ticketRevenue,
+            'ticket_quantity' => (int) (clone $paidBookings)->sum('quantity'),
+            'land_income' => $landRevenue,
             'pending_amount' => $pendingAmount,
             'pending_count' => $pendingCount,
             'total_transactions' => $totalTransactions,
         ];
-
+        $revenueChart = collect($monthlyRevenue);
         return view('admin.finance.index', compact(
             'startDate',
             'endDate',
@@ -141,14 +188,13 @@ class FinanceController extends Controller
             'pendingCount',
             'totalTransactions',
             'monthlyRevenue',
-            'paymentMethods'
+            'revenueChart',
+            'paymentMethods',
+            'channels'
         ));
     }
-
     /**
-     * =========================================================
      * 2. DATA TRANSAKSI KEUANGAN
-     * =========================================================
      */
     public function transactions(Request $request): View
     {
@@ -172,8 +218,11 @@ class FinanceController extends Controller
         if (!$serviceFilter || $serviceFilter === 'land') {
             $landTransactions = Transaction::with([
                 'tenant',
+                'rental',
                 'payments',
-            ])->get();
+            ])
+                ->whereNotNull('rental_id')
+                ->get();
 
             foreach ($landTransactions as $transaction) {
                 $payments = $transaction->payments;
@@ -197,9 +246,10 @@ class FinanceController extends Controller
                     $status = 'pending';
                 } elseif ($verifiedAmount > 0) {
                     $status = 'verified';
-                } elseif ($hasRejected) {
-                    $status = 'failed';
-                } elseif ($transaction->status === 'rejected') {
+                } elseif (
+                    $hasRejected ||
+                    $transaction->status === 'rejected'
+                ) {
                     $status = 'failed';
                 } else {
                     $status = 'pending';
@@ -246,7 +296,8 @@ class FinanceController extends Controller
                     $status = 'pending';
                 } elseif (in_array(
                     $paymentStatus,
-                    ['failed', 'rejected', 'cancelled']
+                    ['failed', 'rejected', 'cancelled', 'expired'],
+                    true
                 )) {
                     $status = 'failed';
                 } else {
@@ -347,9 +398,7 @@ class FinanceController extends Controller
     }
 
     /**
-     * =========================================================
      * 3. REKAPITULASI KEUANGAN
-     * =========================================================
      */
     public function recap(Request $request): View
     {
@@ -368,11 +417,14 @@ class FinanceController extends Controller
         $endDate = $validated['end_date']
             ?? now()->endOfMonth()->toDateString();
 
-        // Pembayaran lahan terverifikasi.
+        // Pembayaran lahan yang sudah diverifikasi.
         $landPayments = Payment::with([
             'transaction.tenant',
         ])
             ->where('status', 'verified')
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('rental_id');
+            })
             ->whereBetween(
                 DB::raw('DATE(COALESCE(payment_date, created_at))'),
                 [$startDate, $endDate]
@@ -396,17 +448,20 @@ class FinanceController extends Controller
 
         $grossRevenue = $landRevenue + $ticketRevenue;
 
-        // Belum tersedia tabel atau mekanisme koreksi keuangan.
+        // Jumlah transaksi sewa unik, bukan jumlah pembayaran DP/pelunasan.
+        $landTransactionCount = $landPayments
+            ->pluck('transaction_id')
+            ->unique()
+            ->count();
+
         $correctionAvailable = false;
         $correctionAmount = null;
-
-        // Nilai sementara sebelum koreksi dicatat.
         $netRevenue = $grossRevenue;
 
         $serviceRecap = [
             [
                 'name' => 'Penyewaan Lahan',
-                'transactions' => $landPayments->count(),
+                'transactions' => $landTransactionCount,
                 'revenue' => $landRevenue,
             ],
             [
@@ -432,28 +487,44 @@ class FinanceController extends Controller
     }
 
     /**
-     * =========================================================
      * 4. DETAIL PEMBAYARAN
-     * =========================================================
      */
     public function show(string $id): View
     {
         $finance = Payment::with([
             'transaction.tenant',
             'transaction.rental',
-        ])->findOrFail($id);
+        ])
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('rental_id');
+            })
+            ->findOrFail($id);
 
         return view('admin.finance.show', compact('finance'));
     }
 
     /**
-     * =========================================================
      * 5. VERIFIKASI PEMBAYARAN
-     * =========================================================
      */
     public function verify(string $id): RedirectResponse
     {
         DB::transaction(function () use ($id) {
+            // Ambil relasi transaksi terlebih dahulu.
+            $transactionId = Payment::whereKey($id)
+                ->value('transaction_id');
+
+            if (!$transactionId) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Transaksi pembayaran tidak ditemukan.',
+                ]);
+            }
+
+            // Kunci transaksi terlebih dahulu untuk konsistensi.
+            $transaction = Transaction::whereKey($transactionId)
+                ->whereNotNull('rental_id')
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $payment = Payment::whereKey($id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -464,45 +535,34 @@ class FinanceController extends Controller
                 ]);
             }
 
-            $payment->update([
-                'status' => 'verified',
-            ]);
-
-            $transaction = Transaction::whereKey($payment->transaction_id)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$transaction) {
-                return;
-            }
-
-            $payments = Payment::where('transaction_id', $transaction->id)
-                ->lockForUpdate()
-                ->get();
-
-            $verifiedTotal = (float) $payments
+            $verifiedBefore = (float) Payment::where(
+                'transaction_id',
+                $transaction->id
+            )
                 ->where('status', 'verified')
                 ->sum('amount');
 
-            $hasPending = $payments
-                ->contains('status', 'pending');
+            $paymentAmount = (float) $payment->amount;
+            $transactionAmount = (float) $transaction->total_amount;
 
-            if (
-                $verifiedTotal >= (float) $transaction->total_amount
-                && (float) $transaction->total_amount > 0
-            ) {
-                $status = 'completed';
-            } elseif ($verifiedTotal > 0) {
-                $status = 'approved';
-            } elseif ($hasPending) {
-                $status = 'pending';
-            } else {
-                $status = 'rejected';
+            if ($transactionAmount <= 0) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Total transaksi tidak valid.',
+                ]);
             }
 
-            $transaction->update([
-                'status' => $status,
+            if ($verifiedBefore + $paymentAmount > $transactionAmount) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Pembayaran ditolak karena total pembayaran akan melebihi nilai transaksi.',
+                ]);
+            }
+
+            $payment->update([
+                'status' => 'verified',
+                'payment_date' => now(),
             ]);
+
+            $this->syncTransactionStatus($transaction);
         });
 
         return redirect()
@@ -511,9 +571,7 @@ class FinanceController extends Controller
     }
 
     /**
-     * =========================================================
      * 6. PENOLAKAN PEMBAYARAN
-     * =========================================================
      */
     public function reject(
         Request $request,
@@ -527,6 +585,21 @@ class FinanceController extends Controller
         ]);
 
         DB::transaction(function () use ($id, $validated) {
+            $transactionId = Payment::whereKey($id)
+                ->value('transaction_id');
+
+            if (!$transactionId) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Transaksi pembayaran tidak ditemukan.',
+                ]);
+            }
+
+            // Urutan penguncian sama dengan proses verifikasi.
+            $transaction = Transaction::whereKey($transactionId)
+                ->whereNotNull('rental_id')
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $payment = Payment::whereKey($id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -542,45 +615,45 @@ class FinanceController extends Controller
                 'notes' => $validated['notes'],
             ]);
 
-            $transaction = Transaction::whereKey($payment->transaction_id)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$transaction) {
-                return;
-            }
-
-            $payments = Payment::where('transaction_id', $transaction->id)
-                ->lockForUpdate()
-                ->get();
-
-            $verifiedTotal = (float) $payments
-                ->where('status', 'verified')
-                ->sum('amount');
-
-            $hasPending = $payments
-                ->contains('status', 'pending');
-
-            if (
-                $verifiedTotal >= (float) $transaction->total_amount
-                && (float) $transaction->total_amount > 0
-            ) {
-                $status = 'completed';
-            } elseif ($verifiedTotal > 0) {
-                $status = 'approved';
-            } elseif ($hasPending) {
-                $status = 'pending';
-            } else {
-                $status = 'rejected';
-            }
-
-            $transaction->update([
-                'status' => $status,
-            ]);
+            $this->syncTransactionStatus($transaction);
         });
 
         return redirect()
             ->route('admin.finance.show', $id)
             ->with('success', 'Pembayaran berhasil ditolak.');
+    }
+
+    /**
+     * 7. SINKRONISASI STATUS TRANSAKSI
+     *
+     * Dipanggil setelah transaksi dikunci oleh verify/reject.
+     */
+    private function syncTransactionStatus(Transaction $transaction): void
+    {
+        $payments = Payment::where('transaction_id', $transaction->id)
+            ->lockForUpdate()
+            ->get();
+
+        $verifiedTotal = (float) $payments
+            ->where('status', 'verified')
+            ->sum('amount');
+
+        $hasPending = $payments->contains('status', 'pending');
+
+        $totalAmount = (float) $transaction->total_amount;
+
+        if ($totalAmount > 0 && $verifiedTotal >= $totalAmount) {
+            $status = 'completed';
+        } elseif ($verifiedTotal > 0) {
+            $status = 'approved';
+        } elseif ($hasPending) {
+            $status = 'pending';
+        } else {
+            $status = 'rejected';
+        }
+
+        $transaction->update([
+            'status' => $status,
+        ]);
     }
 }

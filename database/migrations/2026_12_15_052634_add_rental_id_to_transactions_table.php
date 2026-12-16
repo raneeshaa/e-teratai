@@ -9,11 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            $table->unique('rental_id');
-            $table->foreign('rental_id')
-                ->references('id')
-                ->on('rentals')
+            $table->foreignId('rental_id')
+                ->nullable()
+                ->after('tenant_id')
+                ->constrained('rentals')
                 ->nullOnDelete();
+
+            $table->unique('rental_id');
         });
     }
 
@@ -22,6 +24,7 @@ return new class extends Migration
         Schema::table('transactions', function (Blueprint $table) {
             $table->dropForeign(['rental_id']);
             $table->dropUnique(['rental_id']);
+            $table->dropColumn('rental_id');
         });
     }
 };

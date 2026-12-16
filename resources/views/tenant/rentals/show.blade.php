@@ -192,6 +192,46 @@
                 </div>
             </div>
 
+
+            {{-- DOKUMEN PERSYARATAN --}}
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-4">
+
+                    <h6 class="fw-bold mb-3">Dokumen Persyaratan</h6>
+
+                    @php
+                        $documentTypes = [
+                            'ktp' => 'Kartu Tanda Penduduk (KTP)',
+                            'npwp' => 'Nomor Pokok Wajib Pajak (NPWP)',
+                            'proposal' => 'Proposal Penggunaan Lahan',
+                            'nib' => 'Nomor Induk Berusaha (NIB)',
+                        ];
+                    @endphp
+
+                    @foreach ($documentTypes as $type => $label)
+                        @php
+                            $document = $rental->documents->firstWhere('type', $type);
+                        @endphp
+
+                        <div class="d-flex justify-content-between align-items-center border rounded p-3 mb-2">
+                            <div>
+                                <div class="fw-semibold">{{ $label }}</div>
+                                <small class="text-muted">
+                                    {{ $document?->original_name ?? 'Belum diunggah' }}
+                                </small>
+                            </div>
+
+                            @if ($document)
+                                <span class="badge bg-success">Tersedia</span>
+                            @else
+                                <span class="badge bg-danger">Belum tersedia</span>
+                            @endif
+                        </div>
+                    @endforeach
+
+                </div>
+            </div>
+
             {{-- CATATAN ADMIN --}}
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4">
@@ -225,5 +265,83 @@
         </div>
 
     </div>
+
+
+{{-- TIMELINE PENGAJUAN --}}
+<div class="card border-0 shadow-sm rounded-3 mt-4">
+    <div class="card-body p-4">
+
+        <h6 class="fw-bold mb-4">Riwayat Proses Pengajuan</h6>
+
+        @forelse ($rental->statusHistories as $history)
+            @php
+                $statusInfo = match ($history->new_status) {
+                    'draft' => [
+                        'label' => 'Pengajuan dibuat',
+                        'icon' => 'fa-file-circle-plus',
+                        'color' => 'secondary',
+                    ],
+                    'menunggu_verifikasi' => [
+                        'label' => 'Pengajuan berhasil dikirim',
+                        'icon' => 'fa-paper-plane',
+                        'color' => 'info',
+                    ],
+                    'perlu_perbaikan' => [
+                        'label' => 'Pengajuan perlu diperbaiki',
+                        'icon' => 'fa-pen-to-square',
+                        'color' => 'warning',
+                    ],
+                    'disetujui' => [
+                        'label' => 'Pengajuan disetujui',
+                        'icon' => 'fa-circle-check',
+                        'color' => 'success',
+                    ],
+                    'ditolak' => [
+                        'label' => 'Pengajuan ditolak',
+                        'icon' => 'fa-circle-xmark',
+                        'color' => 'danger',
+                    ],
+                    default => [
+                        'label' => ucfirst(str_replace('_', ' ', $history->new_status)),
+                        'icon' => 'fa-clock',
+                        'color' => 'secondary',
+                    ],
+                };
+            @endphp
+
+            <div class="d-flex gap-3 mb-4">
+                <div class="pt-1">
+                    <i class="fas {{ $statusInfo['icon'] }} text-{{ $statusInfo['color'] }} fa-lg"></i>
+                </div>
+
+                <div>
+                    <div class="fw-semibold">
+                        {{ $statusInfo['label'] }}
+                    </div>
+
+                    <small class="text-muted">
+                        {{ $history->created_at?->format('d F Y, H:i') ?? '-' }}
+                    </small>
+
+                    @if ($history->note)
+                        <p class="text-muted mb-1 mt-1">
+                            {{ $history->note }}
+                        </p>
+                    @endif
+
+                    <small class="text-muted">
+                        Diubah oleh:
+                        {{ $history->changedBy?->name ?? 'Sistem' }}
+                    </small>
+                </div>
+            </div>
+        @empty
+            <p class="text-muted mb-0">
+                Belum ada riwayat perubahan status.
+            </p>
+        @endforelse
+
+    </div>
+</div>
 </div>
 @endsection

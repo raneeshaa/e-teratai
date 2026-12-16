@@ -60,6 +60,12 @@ class Rental extends Model
         return $this->hasOne(Transaction::class);
     }
 
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(RentalStatusHistory::class)
+            ->with('changedBy')
+            ->orderBy('created_at');
+    }
     public function getStatusLabelAttribute(): string
     {
         return [

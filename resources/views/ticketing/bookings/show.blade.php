@@ -164,19 +164,44 @@
         </div>
 
         @if ($booking->payment_status === 'pending')
-            <div class="alert alert-warning">
-                <strong>Pemesanan berhasil dibuat.</strong>
-                <br>
-                Silakan lanjutkan pembayaran untuk menyelesaikan pemesanan.
-                Informasi pembayaran akan tersedia setelah integrasi payment gateway.
-            </div>
+            @if ($booking->expires_at && now()->lt($booking->expires_at))
+                <div class="alert alert-warning">
+                    <strong>Booking berhasil dibuat.</strong>
+                    <br>
+                    Silakan selesaikan pembayaran sebelum:
+                    {{ $booking->expires_at->format('d-m-Y H:i') }}
+                </div>
+
+                @if ($booking->snap_token)
+                    <button type="button"
+                            id="pay-button"
+                            class="btn btn-success w-100">
+                        Bayar Sekarang
+                    </button>
+                @else
+                    <form method="POST"
+                        action="{{ route('tenant.ticket-bookings.pay', $booking) }}">
+                        @csrf
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Lanjutkan Pembayaran
+                        </button>
+                    </form>
+                @endif
+            @else
+                <div class="alert alert-secondary">
+                    Masa berlaku booking telah habis.
+                    Silakan hubungi pengelola untuk informasi lebih lanjut.
+                </div>
+            @endif
+
         @elseif ($booking->payment_status === 'paid')
             <div class="alert alert-success">
                 <strong>Pembayaran berhasil!</strong>
                 <br>
-                Berikut E-Ticket Anda. Tunjukkan QR Code masing-masing tiket
-                kepada petugas saat kunjungan.
+                E-Ticket Anda tersedia di bawah ini.
             </div>
+
         @else
             <div class="alert alert-secondary">
                 Status pembayaran: {{ $booking->payment_status }}
@@ -227,6 +252,36 @@
     </div>
 
 </div>
+
+@if ($booking->payment_status === 'pending' && $booking->snap_token && $booking->expires_at && now()->lt($booking->expires_at))
+
+    <script
+        src="{{ config('services.midtrans.is_production')
+            ? 'https://app.midtrans.com/snap/snap.js'
+            : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+        data-client-key="{{ config('services.midtrans.client_key') }}">
+    </script>
+
+    <script>
+        document.getElementById('pay-button').addEventListener('click', function () {
+            window.snap.pay(@json($booking->snap_token), {
+                onSuccess: function () {
+                    window.location.reload();
+                },
+                onPending: function () {
+                    window.location.reload();
+                },
+                onError: function () {
+                    alert('Terjadi kesalahan saat memproses pembayaran.');
+                },
+                onClose: function () {
+                    console.log('Halaman pembayaran ditutup.');
+                }
+            });
+        });
+    </script>
+
+@endif
 
 </body>
 </html>

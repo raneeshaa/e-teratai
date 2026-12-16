@@ -15,11 +15,18 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
+    /**
+     * Menampilkan laporan keuangan admin.
+     */
     public function index(Request $request): View
     {
         $validated = $request->validate([
             'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'end_date' => [
+                'nullable',
+                'date',
+                'after_or_equal:start_date',
+            ],
         ]);
 
         $startDate = $validated['start_date']
@@ -28,25 +35,59 @@ class ReportController extends Controller
         $endDate = $validated['end_date']
             ?? now()->endOfMonth()->toDateString();
 
-        $transactionQuery = Transaction::with(['tenant', 'payments'])
-            ->whereBetween(DB::raw('DATE(created_at)'), [
-                $startDate,
-                $endDate,
-            ]);
+        /*
+         * 1. QUERY TRANSAKSI PENYEWAAN LAHAN
+         *
+         * Hanya transaksi yang memiliki rental_id.
+         * Periode berdasarkan tanggal pembuatan transaksi.
+         */
+        $transactionQuery = Transaction::with([
+            'tenant',
+            'payments',
+        ])
+            ->whereNotNull('rental_id')
+            ->whereBetween(
+                DB::raw('DATE(created_at)'),
+                [$startDate, $endDate]
+            );
 
-        $paymentQuery = Payment::with(['transaction.tenant'])
+        /*
+         * 2. QUERY PEMBAYARAN PENYEWAAN LAHAN
+         *
+         * Hanya pembayaran yang berhubungan dengan
+         * transaksi penyewaan lahan.
+         *
+         * Periode pembayaran menggunakan payment_date
+         * atau created_at jika payment_date belum tersedia.
+         */
+        $paymentQuery = Payment::with([
+            'transaction.tenant',
+        ])
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('rental_id');
+            })
             ->whereBetween(
                 DB::raw('DATE(COALESCE(payment_date, created_at))'),
                 [$startDate, $endDate]
             );
 
-        $ticketBookingQuery = TicketBooking::with(['user', 'ticketSession'])
+        /*
+         * 3. QUERY BOOKING TIKET
+         *
+         * Semua status ditampilkan untuk kebutuhan laporan.
+         */
+        $ticketBookingQuery = TicketBooking::with([
+            'user',
+            'ticketSession',
+        ])
             ->whereBetween(
                 DB::raw('DATE(COALESCE(paid_at, created_at))'),
                 [$startDate, $endDate]
             );
 
-        // Ringkasan transaksi
+        /*
+         * 4. RINGKASAN TRANSAKSI PENYEWAAN
+         */
         $totalTransactions = (clone $transactionQuery)->count();
 
         $pendingTransactions = (clone $transactionQuery)
@@ -57,7 +98,12 @@ class ReportController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        // Ringkasan pembayaran penyewaan
+        /*
+         * 5. RINGKASAN PEMBAYARAN PENYEWAAN
+         *
+         * Total pembayaran mencakup seluruh status:
+         * pending, verified, dan rejected.
+         */
         $totalPayments = (clone $paymentQuery)->count();
 
         $verifiedPayments = (clone $paymentQuery)
@@ -74,13 +120,17 @@ class ReportController extends Controller
             ->where('status', 'rejected')
             ->count();
 
-        // Ringkasan booking tiket
+        /*
+         * 6. RINGKASAN BOOKING TIKET
+         */
         $paidTicketBookings = (clone $ticketBookingQuery)
             ->where('payment_status', 'paid');
 
-        $totalTicketBookings = (clone $ticketBookingQuery)->count();
+        $totalTicketBookings = (clone $ticketBookingQuery)
+            ->count();
 
-        $paidTicketCount = (clone $paidTicketBookings)->count();
+        $paidTicketCount = (clone $paidTicketBookings)
+            ->count();
 
         $pendingTicketCount = (clone $ticketBookingQuery)
             ->where('payment_status', 'pending')
@@ -89,9 +139,23 @@ class ReportController extends Controller
         $totalTicketIncome = (float) (clone $paidTicketBookings)
             ->sum('total_amount');
 
-        // Total pendapatan
+        /*
+         * 7. TOTAL PENDAPATAN
+         *
+         * Pendapatan lahan:
+         * hanya pembayaran berstatus verified.
+         *
+         * Pendapatan tiket:
+         * hanya booking berstatus paid.
+         */
         $totalIncome = $totalLandIncome + $totalTicketIncome;
 
+        /*
+         * 8. DATA SUMMARY UNTUK BLADE
+         *
+         * Nama key dipertahankan agar kompatibel
+         * dengan tampilan laporan yang sudah ada.
+         */
         $summary = [
             'total_transactions' => $totalTransactions,
             'pending_transactions' => $pendingTransactions,
@@ -107,27 +171,38 @@ class ReportController extends Controller
             'pending_ticket_bookings' => $pendingTicketCount,
         ];
 
-        // Data tabel laporan
-        $transactions = $transactionQuery
+        /*
+         * 9. DATA TABEL LAPORAN
+         */
+        $transactions = (clone $transactionQuery)
             ->latest()
             ->paginate(10, ['*'], 'transaction_page')
             ->withQueryString();
 
-        $payments = $paymentQuery
+        $payments = (clone $paymentQuery)
             ->latest()
             ->paginate(10, ['*'], 'payment_page')
             ->withQueryString();
 
-        $ticketBookings = $ticketBookingQuery
+        $ticketBookings = (clone $ticketBookingQuery)
             ->latest()
             ->paginate(10, ['*'], 'ticket_page')
             ->withQueryString();
 
-        // Rekap berdasarkan layanan
+        /*
+         * 10. REKAP BERDASARKAN LAYANAN
+         *
+         * Penyewaan dihitung berdasarkan transaction_id unik,
+         * bukan jumlah pembayaran DP dan pelunasan.
+         */
+        $landTransactionCount = (clone $verifiedPayments)
+            ->distinct()
+            ->count('transaction_id');
+
         $serviceRecap = [
             [
                 'name' => 'Penyewaan Lahan',
-                'transactions' => (clone $verifiedPayments)->count(),
+                'transactions' => $landTransactionCount,
                 'revenue' => $totalLandIncome,
             ],
             [
@@ -158,7 +233,11 @@ class ReportController extends Controller
     {
         $validated = $request->validate([
             'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'end_date' => [
+                'nullable',
+                'date',
+                'after_or_equal:start_date',
+            ],
         ]);
 
         $startDate = $validated['start_date']
