@@ -358,6 +358,13 @@
                 <span class="menu-icon">▦</span>
                 Dashboard
             </a>
+            {{-- MANAJEMEN JADWAL KUNJUNGAN --}}
+                <a href="{{ route('admin.ticket-sessions.index') }}"
+                class="menu-link {{ request()->routeIs('admin.ticket-sessions.*') ? 'active' : '' }}">
+
+                    <span class="menu-icon">📅</span>
+                    Manajemen Jadwal Kunjungan
+                </a>
 
             {{-- FINANCE MENU --}}
             <div class="menu-heading">

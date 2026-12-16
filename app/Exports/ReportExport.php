@@ -26,10 +26,11 @@ class ReportExport implements FromCollection, WithHeadings, ShouldAutoSize
     {
         return [
             'Kategori',
-            'Kode',
+            'Jenis Nilai',
+            'Kode Referensi',
             'Nama',
             'Detail',
-            'Nominal',
+            'Nominal (Rp)',
             'Status',
             'Tanggal',
         ];
@@ -39,30 +40,47 @@ class ReportExport implements FromCollection, WithHeadings, ShouldAutoSize
     {
         $rows = collect();
 
-        // Data transaksi penyewaan lahan
+        /*
+         * 1. DATA TRANSAKSI PENYEWAAN LAHAN
+         *
+         * Nominal pada bagian ini merupakan nilai kontrak,
+         * bukan uang yang sudah diterima.
+         */
         $transactions = Transaction::with('tenant')
-            ->whereBetween(DB::raw('DATE(created_at)'), [
-                $this->startDate,
-                $this->endDate,
-            ])
+            ->whereNotNull('rental_id')
+            ->whereBetween(
+                DB::raw('DATE(created_at)'),
+                [$this->startDate, $this->endDate]
+            )
             ->latest()
             ->get();
 
         foreach ($transactions as $transaction) {
             $rows->push([
-                'Transaksi Penyewaan',
-                $transaction->transaction_code,
-                $transaction->tenant?->name ?? '-',
-                'Total tagihan: ' . $transaction->total_amount
-                    . ' | DP: ' . $transaction->dp_amount,
-                $transaction->total_amount,
-                $transaction->status,
-                $transaction->created_at?->format('d-m-Y H:i') ?? '-',
+                'Kategori' => 'Transaksi Penyewaan',
+                'Jenis Nilai' => 'Nilai Kontrak',
+                'Kode Referensi' => $transaction->transaction_code,
+                'Nama' => $transaction->tenant?->name ?? '-',
+                'Detail' => 'Total tagihan: Rp'
+                    . number_format((float) $transaction->total_amount, 0, ',', '.')
+                    . ' | DP: Rp'
+                    . number_format((float) $transaction->dp_amount, 0, ',', '.'),
+                'Nominal (Rp)' => (float) $transaction->total_amount,
+                'Status' => $transaction->status,
+                'Tanggal' => $transaction->created_at?->format('d-m-Y H:i') ?? '-',
             ]);
         }
 
-        // Data pembayaran penyewaan lahan
+        /*
+         * 2. DATA PEMBAYARAN PENYEWAAN LAHAN
+         *
+         * Hanya pembayaran dari transaksi penyewaan.
+         * Semua status tetap ditampilkan untuk kebutuhan audit.
+         */
         $payments = Payment::with('transaction.tenant')
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('rental_id');
+            })
             ->whereBetween(
                 DB::raw('DATE(COALESCE(payment_date, created_at))'),
                 [$this->startDate, $this->endDate]
@@ -72,22 +90,38 @@ class ReportExport implements FromCollection, WithHeadings, ShouldAutoSize
 
         foreach ($payments as $payment) {
             $transaction = $payment->transaction;
+
             $date = $payment->payment_date ?? $payment->created_at;
 
+            $paymentType = match ($payment->payment_type) {
+                'dp' => 'DP',
+                'pelunasan' => 'Pelunasan',
+                default => ucfirst((string) $payment->payment_type),
+            };
+
             $rows->push([
-                'Pembayaran Penyewaan',
-                $transaction?->transaction_code ?? '-',
-                $transaction?->tenant?->name ?? '-',
-                $payment->payment_type
+                'Kategori' => 'Pembayaran Penyewaan',
+                'Jenis Nilai' => 'Penerimaan Pembayaran - ' . $paymentType,
+                'Kode Referensi' => $transaction?->transaction_code ?? '-',
+                'Nama' => $transaction?->tenant?->name ?? '-',
+                'Detail' => $paymentType
                     . ' | Metode: ' . ($payment->payment_method ?? '-'),
-                $payment->amount,
-                $payment->status,
-                $date?->format('d-m-Y H:i') ?? '-',
+                'Nominal (Rp)' => (float) $payment->amount,
+                'Status' => $payment->status,
+                'Tanggal' => $date?->format('d-m-Y H:i') ?? '-',
             ]);
         }
 
-        // Data booking tiket
-        $ticketBookings = TicketBooking::with(['user', 'ticketSession'])
+        /*
+         * 3. DATA BOOKING TIKET MENARA
+         *
+         * Booking tetap ditampilkan untuk seluruh status.
+         * Hanya booking berstatus paid yang merupakan pendapatan.
+         */
+        $ticketBookings = TicketBooking::with([
+            'user',
+            'ticketSession',
+        ])
             ->whereBetween(
                 DB::raw('DATE(COALESCE(paid_at, created_at))'),
                 [$this->startDate, $this->endDate]
@@ -98,17 +132,22 @@ class ReportExport implements FromCollection, WithHeadings, ShouldAutoSize
         foreach ($ticketBookings as $booking) {
             $date = $booking->paid_at ?? $booking->created_at;
 
+            $isPaid = $booking->payment_status === 'paid';
+
             $rows->push([
-                'Booking Tiket',
-                $booking->order_code,
-                $booking->buyer_name
+                'Kategori' => 'Booking Tiket',
+                'Jenis Nilai' => $isPaid
+                    ? 'Penerimaan Tiket'
+                    : 'Nilai Booking - Belum Dibayar',
+                'Kode Referensi' => $booking->order_code,
+                'Nama' => $booking->buyer_name
                     ?? $booking->user?->name
                     ?? '-',
-                $booking->quantity . ' tiket'
+                'Detail' => $booking->quantity . ' tiket'
                     . ' | Kategori: ' . ($booking->visitor_category ?? '-'),
-                $booking->total_amount,
-                $booking->payment_status,
-                $date?->format('d-m-Y H:i') ?? '-',
+                'Nominal (Rp)' => (float) $booking->total_amount,
+                'Status' => $booking->payment_status,
+                'Tanggal' => $date?->format('d-m-Y H:i') ?? '-',
             ]);
         }
 

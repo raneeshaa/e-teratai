@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MidtransWebhookController;
 
 // Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\RentalController as AdminRentalController;
+use App\Http\Controllers\Admin\TicketSessionController;
 
 // Tenant Controllers
 use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
@@ -29,6 +32,11 @@ use App\Http\Controllers\Tenant\ProfileController as TenantProfileController;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+Route::post(
+    '/midtrans/notification',
+    [MidtransWebhookController::class, 'handle']
+)->name('midtrans.notification');
 
 
 // =====================================================
@@ -73,16 +81,28 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
-
         // =================================================
-        // MANAJEMEN TRANSAKSI
+        // MANAJEMEN PENYEWAAN
         // =================================================
 
-        Route::get('/transactions', [TransactionController::class, 'index'])
-            ->name('transactions.index');
+        Route::get('/rentals', [AdminRentalController::class, 'index'])
+            ->name('rentals.index');
 
-        Route::get('/transactions/{id}', [TransactionController::class, 'show'])
-            ->name('transactions.show');
+        Route::get('/rentals/{rental}', [AdminRentalController::class, 'show'])
+            ->name('rentals.show');
+
+        Route::patch('/rentals/{rental}/verify', [AdminRentalController::class, 'verify'])
+            ->name('rentals.verify');
+
+            // =================================================
+            // MANAJEMEN TRANSAKSI
+            // =================================================
+
+            Route::get('/transactions', [TransactionController::class, 'index'])
+                ->name('transactions.index');
+
+            Route::get('/transactions/{id}', [TransactionController::class, 'show'])
+                ->name('transactions.show');
 
 
         // =================================================
@@ -117,8 +137,15 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/reports/export', [ReportController::class, 'export'])
             ->name('reports.export');
+    
+        // MANAJEMEN JADWAL KUNJUNGAN
+        Route::resource('ticket-sessions', TicketSessionController::class)
+            ->except(['show']);
 
-
+        Route::patch(
+            '/ticket-sessions/{session}/toggle',
+            [TicketSessionController::class, 'toggle']
+        )->name('ticket-sessions.toggle');
         // =================================================
         // ADMIN PROFILE
         // =================================================
@@ -147,6 +174,9 @@ Route::middleware(['auth', 'role:tenant'])
     ->name('tenant.')
     ->group(function () {
 
+        Route::get('/', function () {return redirect()->route('tenant.dashboard');})
+            ->name('home');
+
         // Dashboard
         Route::get('/dashboard', [TenantDashboardController::class, 'index'])
             ->name('dashboard');
@@ -173,11 +203,14 @@ Route::middleware(['auth', 'role:tenant'])
         Route::post('/ticket-bookings', [TicketBookingController::class, 'store'])
             ->name('ticket-bookings.store');
 
+        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
+            ->name('ticket-bookings.history');
+
         Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
             ->name('ticket-bookings.show');
 
-        Route::get('/ticket-bookings/history', [TicketBookingController::class, 'history'])
-            ->name('ticket-bookings.history');
+        Route::post('/ticket-bookings/{booking}/pay', [TicketBookingController::class, 'pay']
+            )->name('ticket-bookings.pay');
 
 
         // =================================================
@@ -192,16 +225,53 @@ Route::middleware(['auth', 'role:tenant'])
         // PENYEWAAN
         // =================================================
 
-        Route::resource('rentals', RentalController::class)
-            ->only(['index', 'create', 'store', 'show']);
+        // Alur 1: Pengajuan Sewa
+        Route::get('/rentals', [RentalController::class, 'index'])
+            ->name('rentals.index');
 
+        Route::get('/rentals/create', [RentalController::class, 'create'])
+            ->name('rentals.create');
+
+        Route::post('/rentals', [RentalController::class, 'store'])
+            ->name('rentals.store');
+
+        Route::get('/rentals/{rental}/documents', [RentalController::class, 'documents'])
+            ->name('rentals.documents');
+
+        Route::post('/rentals/{rental}/documents', [RentalController::class, 'storeDocuments'])
+            ->name('rentals.documents.store');
+
+        Route::get('/rentals/{rental}/review', [RentalController::class, 'review'])
+            ->name('rentals.review');
+
+        Route::get('/rentals/{rental}/confirmation', [RentalController::class, 'confirmation'])
+            ->name('rentals.confirmation');
+
+        Route::post('/rentals/{rental}/submit', [RentalController::class, 'submit'])
+            ->name('rentals.submit');
+
+        Route::get('/rentals/{rental}/success', [RentalController::class, 'success'])
+            ->name('rentals.success');
+
+        // Alur 2: Pemantauan Status Pengajuan
+        Route::get('/rentals/{rental}', [RentalController::class, 'show'])
+            ->name('rentals.show');
 
         // =================================================
         // PEMBAYARAN
         // =================================================
 
-        Route::resource('payments', PaymentController::class)
-            ->only(['index', 'create', 'store', 'show']);
+        Route::get('/payments', [PaymentController::class, 'index'])
+            ->name('payments.index');
+
+        Route::get('/rentals/{rental}/payment', [PaymentController::class, 'create'])
+            ->name('payments.create');
+
+        Route::post('/payments', [PaymentController::class, 'store'])
+            ->name('payments.store');
+
+        Route::get('/payments/{payment}', [PaymentController::class, 'show'])
+            ->name('payments.show');
 
 
         // =================================================

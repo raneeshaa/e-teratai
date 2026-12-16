@@ -22,7 +22,7 @@
             <input
                 type="date"
                 name="start_date"
-                value="{{ $startDate->format('Y-m-d') }}"
+                value="{{ $startDate }}"
                 required
             >
 
@@ -31,7 +31,7 @@
             <input
                 type="date"
                 name="end_date"
-                value="{{ $endDate->format('Y-m-d') }}"
+                value="{{ $endDate }}"
                 required
             >
         </div>
@@ -47,7 +47,7 @@
     <div class="finance-card card-highlight">
         <p>Total Pendapatan Bersih</p>
         <h2>
-            Rp {{ number_format($summary['total_income'], 0, ',', '.') }}
+            Rp {{ number_format($summary['total_revenue'], 0, ',', '.') }}
         </h2>
         <small>Pendapatan terverifikasi pada periode terpilih</small>
     </div>
@@ -134,7 +134,7 @@
                     </div>
 
                     <span class="chart-label">
-                        {{ $item['label'] }}
+                        {{ $item['month'] }}
                     </span>
 
                 </div>
