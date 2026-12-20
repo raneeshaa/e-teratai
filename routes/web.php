@@ -29,9 +29,6 @@ use App\Http\Controllers\Tenant\ProfileController as TenantProfileController;
 // PUBLIC ROUTES
 // =====================================================
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
 
 Route::post(
     '/midtrans/notification',
@@ -140,7 +137,8 @@ Route::middleware(['auth', 'role:admin'])
     
         // MANAJEMEN JADWAL KUNJUNGAN
         Route::resource('ticket-sessions', TicketSessionController::class)
-            ->except(['show']);
+            ->except(['show'])
+            ->parameters(['ticket-sessions' => 'session']);
 
         Route::patch(
             '/ticket-sessions/{session}/toggle',
@@ -174,12 +172,13 @@ Route::middleware(['auth', 'role:tenant'])
     ->name('tenant.')
     ->group(function () {
 
-        Route::get('/', function () {return redirect()->route('tenant.dashboard');})
-            ->name('home');
-
         // Dashboard
         Route::get('/dashboard', [TenantDashboardController::class, 'index'])
             ->name('dashboard');
+
+        // INFORMASI MENARA
+        Route::view('/informasi-menara', 'tenant.tower-information')
+            ->name('tower-information');
 
 
         // =================================================

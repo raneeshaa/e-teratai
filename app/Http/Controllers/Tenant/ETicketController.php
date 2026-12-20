@@ -8,24 +8,33 @@ use Illuminate\Support\Facades\Auth;
 
 class ETicketController extends Controller
 {
-    // Menampilkan semua e-ticket milik tenant
     public function index()
     {
-        $eTickets = ETicket::where('user_id', Auth::id())
-            ->with('rental.land')
+        $eTickets = ETicket::whereHas('booking', function ($query) {
+                $query->where('user_id', Auth::id())
+                    ->where('payment_status', 'paid');
+            })
+            ->with('booking.ticketSession')
             ->latest()
             ->paginate(10);
 
-        return view('tenant.etickets.index', compact('eTickets'));
+        return view('ticketing.eticket.index', compact('eTickets'));
     }
 
-    // Detail e-ticket
-    public function show(ETicket $eTicket)
+    public function show(ETicket $eticket)
     {
-        abort_unless($eTicket->user_id == Auth::id(), 403);
+        abort_unless(
+            $eticket->booking()
+                ->where('user_id', Auth::id())
+                ->where('payment_status', 'paid')
+                ->exists(),
+            403
+        );
 
-        $eTicket->load('rental.land');
+        $eticket->load('booking.ticketSession');
 
-        return view('tenant.etickets.show', compact('eTicket'));
+        return view('ticketing.eticket.show', [
+            'eTicket' => $eticket,
+        ]);
     }
 }

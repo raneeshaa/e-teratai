@@ -1,9 +1,8 @@
-
 @extends('layouts.admin')
 
 @section('content')
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container-fluid admin-session-page">
+    <div class="page-heading">
         <div>
             <h3 class="fw-bold">Manajemen Jadwal Kunjungan</h3>
             <p class="text-muted mb-0">Kelola jadwal dan kapasitas tiket kunjungan.</p>
@@ -22,7 +21,7 @@
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
-    <div class="card border-0 shadow-sm">
+    <div class="session-panel">
         <div class="card-body table-responsive">
             <table class="table table-hover align-middle">
                 <thead>
@@ -54,7 +53,7 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="d-flex gap-1">
+                                <div class="session-actions">
                                     <a href="{{ route('admin.ticket-sessions.edit', $session) }}"
                                        class="btn btn-sm btn-warning">Edit</a>
 

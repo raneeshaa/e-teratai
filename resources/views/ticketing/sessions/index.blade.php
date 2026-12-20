@@ -1,61 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pilih Jadwal Tiket - E-Teratai</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+@extends('layouts.tenant')
 
-    <style>
-        body {
-            background: #f5f7f5;
-            font-family: Arial, sans-serif;
-        }
+@section('title', 'Pilih Jadwal Tiket')
+@section('breadcrumb', 'Pemesanan Tiket')
 
-        .booking-container {
-            max-width: 1000px;
-            margin: 45px auto;
-        }
-
-        .booking-card {
-            background: white;
-            border-radius: 16px;
-            padding: 28px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
-        }
-
-        .session-card {
-            border: 1px solid #dee5df;
-            border-radius: 12px;
-            padding: 18px;
-            height: 100%;
-            transition: .2s;
-        }
-
-        .session-card:hover {
-            border-color: #198754;
-            transform: translateY(-2px);
-        }
-
-        .session-time {
-            font-size: 18px;
-            font-weight: 700;
-            color: #198754;
-        }
-
-        .quota {
-            font-size: 13px;
-            color: #6c757d;
-        }
-
-        .price {
-            color: #198754;
-            font-weight: 700;
-        }
-    </style>
-</head>
-<body>
-
+@section('content')
+<div class="ticketing-page">
 <div class="container booking-container">
 
     <div class="mb-4">
@@ -132,6 +81,5 @@
     </div>
 
 </div>
-
-</body>
-</html>
+</div>
+@endsection

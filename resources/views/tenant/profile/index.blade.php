@@ -2,71 +2,7 @@
 
 @section('title', 'Profil Saya')
 
-@push('styles')
-<style>
-    .profile-container {
-        max-width: 1100px;
-        margin: 0 auto;
-    }
 
-    .profile-card {
-        background: #fff;
-        border: 1px solid #e8ece9;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 20px;
-    }
-
-    .profile-label {
-        color: #84918c;
-        font-size: 12px;
-        margin-bottom: 6px;
-    }
-
-    .profile-value {
-        color: #263832;
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .profile-action {
-        display: inline-block;
-        padding: 10px 18px;
-        border-radius: 7px;
-        background: #176b56;
-        color: #fff;
-        text-decoration: none;
-        font-size: 13px;
-    }
-
-    .profile-action:hover {
-        background: #124c3e;
-        color: #fff;
-    }
-
-    .profile-secondary {
-        display: inline-block;
-        padding: 10px 18px;
-        border: 1px solid #176b56;
-        border-radius: 7px;
-        color: #176b56;
-        text-decoration: none;
-        font-size: 13px;
-    }
-
-    .profile-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-    }
-
-    @media (max-width: 600px) {
-        .profile-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-@endpush
 
 @section('content')
 <div class="profile-container">

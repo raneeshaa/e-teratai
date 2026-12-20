@@ -1,4 +1,3 @@
-
 @extends('layouts.tenant')
 
 @section('title', 'Detail Pembayaran')

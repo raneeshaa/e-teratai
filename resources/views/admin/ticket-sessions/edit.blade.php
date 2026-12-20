@@ -1,11 +1,10 @@
-
 @extends('layouts.admin')
 
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid admin-session-page">
     <h3 class="fw-bold mb-4">Edit Jadwal Kunjungan</h3>
 
-    <div class="card border-0 shadow-sm">
+    <div class="session-panel session-form-panel">
         <div class="card-body">
             <form method="POST"
                   action="{{ route('admin.ticket-sessions.update', $session) }}">

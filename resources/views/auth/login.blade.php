@@ -1,19 +1,23 @@
-
 @extends('layouts.guest')
 
-@section('title', 'Login | E-Teratai')
+@section('title', 'Login')
 
 @section('content')
 <div class="login-container">
 
-    <div class="brand">E-TERATAI</div>
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fas fa-landmark"></i>
+        </div>
+        <span>E-TERATAI</span>
+    </div>
 
     <p class="subtitle">
         Silakan login untuk mengakses sistem
     </p>
 
     @if ($errors->any())
-        <div class="alert alert-danger" role="alert">
+        <div class="et-alert et-alert-danger" role="alert">
             {{ $errors->first() }}
         </div>
     @endif
@@ -23,6 +27,7 @@
 
         <div class="form-group">
             <label for="email">Email</label>
+
             <input
                 type="email"
                 id="email"
@@ -36,6 +41,7 @@
 
         <div class="form-group">
             <label for="password">Password</label>
+
             <input
                 type="password"
                 id="password"
@@ -54,7 +60,8 @@
     <div class="footer">
         Belum memiliki akun?
         <a href="{{ route('register') }}">Daftar sekarang</a>
-        <p>&copy; 2026 E-Teratai. All Rights Reserved.</p>
+
+        <p>&copy; {{ date('Y') }} E-Teratai. All Rights Reserved.</p>
     </div>
 
 </div>
