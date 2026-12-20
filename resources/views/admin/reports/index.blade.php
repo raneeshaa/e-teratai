@@ -540,36 +540,4 @@
 
 {{-- PRINT STYLE --}}
 @push('styles')
-<style>
-    @media print {
-        .admin-sidebar,
-        .admin-topbar,
-        button,
-        form,
-        a {
-            display: none !important;
-        }
-
-        .admin-main {
-            margin-left: 0 !important;
-        }
-
-        .admin-content {
-            padding: 0 !important;
-            max-width: 100% !important;
-        }
-
-        body {
-            background: white !important;
-        }
-
-        section {
-            break-inside: avoid;
-        }
-
-        table {
-            font-size: 10px !important;
-        }
-    }
-</style>
 @endpush

@@ -1,19 +1,25 @@
 @extends('layouts.guest')
 
-@section('title', 'Daftar Akun E-Teratai')
+@section('title', 'Daftar Akun')
 
 @section('content')
+<div class="login-container register-container">
 
-<div class="card auth-card shadow p-4">
-
-    <div class="text-center mb-4">
-        <h3 class="fw-bold">Daftar Akun E-Teratai</h3>
-        <p class="text-muted">Buat akun Tenant baru</p>
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fas fa-landmark"></i>
+        </div>
+        <span>E-TERATAI</span>
     </div>
 
+    <p class="subtitle">
+        Buat akun baru untuk menggunakan layanan E-Teratai
+    </p>
+
     @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
+        <div class="et-alert et-alert-danger" role="alert">
+            <strong>Registrasi gagal.</strong>
+            <ul>
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -24,63 +30,79 @@
     <form action="{{ route('register.store') }}" method="POST">
         @csrf
 
-        <div class="mb-3">
-            <label class="form-label">Nama Lengkap</label>
-            <input type="text"
-                   name="name"
-                   class="form-control"
-                   value="{{ old('name') }}"
-                   placeholder="Masukkan nama lengkap"
-                   required>
+        <div class="form-group">
+            <label for="name">Nama Lengkap</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ old('name') }}"
+                placeholder="Masukkan nama lengkap"
+                autocomplete="name"
+                required
+            >
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email"
-                   name="email"
-                   class="form-control"
-                   value="{{ old('email') }}"
-                   placeholder="Masukkan email"
-                   required>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ old('email') }}"
+                placeholder="Masukkan email"
+                autocomplete="email"
+                required
+            >
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Nomor Telepon</label>
-            <input type="text"
-                   name="phone"
-                   class="form-control"
-                   value="{{ old('phone') }}"
-                   placeholder="Masukkan nomor telepon">
+        <div class="form-group">
+            <label for="phone">Nomor Telepon</label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                value="{{ old('phone') }}"
+                placeholder="Masukkan nomor telepon"
+                autocomplete="tel"
+            >
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Password</label>
-            <input type="password"
-                   name="password"
-                   class="form-control"
-                   placeholder="Minimal 8 karakter"
-                   required>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Minimal 8 karakter"
+                autocomplete="new-password"
+                required
+            >
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Konfirmasi Password</label>
-            <input type="password"
-                   name="password_confirmation"
-                   class="form-control"
-                   placeholder="Ulangi password"
-                   required>
+        <div class="form-group">
+            <label for="password_confirmation">Konfirmasi Password</label>
+            <input
+                type="password"
+                id="password_confirmation"
+                name="password_confirmation"
+                placeholder="Ulangi password"
+                autocomplete="new-password"
+                required
+            >
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">
-            Daftar
+        <button type="submit" class="btn-login">
+            Daftar Sekarang
         </button>
     </form>
 
-    <div class="text-center mt-3">
-        Sudah punya akun?
-        <a href="{{ route('login') }}">Login</a>
+    <div class="footer">
+        Sudah memiliki akun?
+        <a href="{{ route('login') }}">Login sekarang</a>
+
+        <p>&copy; {{ date('Y') }} E-Teratai. All Rights Reserved.</p>
     </div>
 
 </div>
-
 @endsection

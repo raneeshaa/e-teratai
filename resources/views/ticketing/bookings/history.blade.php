@@ -1,74 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Pemesanan - E-Teratai</title>
+@extends('layouts.tenant')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+@section('title', 'Riwayat Pemesanan')
+@section('breadcrumb', 'Riwayat Pemesanan')
 
-    <style>
-        body {
-            background: #f5f7f5;
-            font-family: Arial, sans-serif;
-        }
-
-        .history-container {
-            max-width: 1100px;
-            margin: 45px auto;
-        }
-
-        .history-card {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 4px 18px rgba(0,0,0,.05);
-            margin-bottom: 20px;
-        }
-
-        .order-code {
-            color: #198754;
-            font-weight: 700;
-        }
-
-        .detail-label {
-            color: #6c757d;
-            font-size: 13px;
-        }
-
-        .detail-value {
-            font-weight: 600;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-paid {
-            background: #d1e7dd;
-            color: #0f5132;
-        }
-
-        .status-expired,
-        .status-failed,
-        .status-cancelled {
-            background: #f8d7da;
-            color: #842029;
-        }
-    </style>
-</head>
-
-<body>
-
+@section('content')
+<div class="ticketing-page">
 <div class="container history-container">
 
     <div class="mb-4">
@@ -177,6 +113,5 @@
     </div>
 
 </div>
-
-</body>
-</html>
+</div>
+@endsection

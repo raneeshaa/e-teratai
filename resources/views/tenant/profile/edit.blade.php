@@ -1,86 +1,8 @@
-
 @extends('layouts.tenant')
 
 @section('title', 'Edit Profil')
 
-@push('styles')
-<style>
-    .profile-container {
-        max-width: 1100px;
-        margin: 0 auto;
-    }
 
-    .profile-card {
-        background: #fff;
-        border: 1px solid #e8ece9;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 20px;
-    }
-
-    .profile-label {
-        display: block;
-        color: #263832;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .profile-input {
-        width: 100%;
-        padding: 11px 13px;
-        border: 1px solid #dce3df;
-        border-radius: 7px;
-        font-size: 13px;
-        outline: none;
-        background: #fff;
-    }
-
-    .profile-input:focus {
-        border-color: #176b56;
-        box-shadow: 0 0 0 3px rgba(23, 107, 86, .1);
-    }
-
-    .profile-button {
-        display: inline-block;
-        padding: 10px 18px;
-        border: none;
-        border-radius: 7px;
-        background: #176b56;
-        color: white;
-        text-decoration: none;
-        cursor: pointer;
-        font-size: 13px;
-    }
-
-    .profile-button:hover {
-        background: #124c3e;
-        color: white;
-    }
-
-    .profile-secondary {
-        display: inline-block;
-        padding: 10px 18px;
-        border: 1px solid #176b56;
-        border-radius: 7px;
-        color: #176b56;
-        text-decoration: none;
-        font-size: 13px;
-    }
-
-    .profile-danger {
-        color: #b42318;
-        font-size: 12px;
-        margin-top: 5px;
-    }
-
-    .profile-card h3 {
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 20px;
-    }
-</style>
-@endpush
 
 @section('content')
 <div class="profile-container">

@@ -1,72 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ringkasan Pemesanan - E-Teratai</title>
+@extends('layouts.tenant')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+@section('title', 'Ringkasan Pemesanan')
+@section('breadcrumb', 'Detail Pemesanan')
 
-    <style>
-        body {
-            background: #f5f7f5;
-            font-family: Arial, sans-serif;
-        }
-
-        .container-booking {
-            max-width: 850px;
-            margin: 45px auto;
-        }
-
-        .booking-card {
-            background: white;
-            border-radius: 16px;
-            padding: 28px;
-            box-shadow: 0 4px 18px rgba(0,0,0,.05);
-        }
-
-        .section-title {
-            font-weight: 700;
-            margin-bottom: 18px;
-        }
-
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .detail-label {
-            color: #6c757d;
-        }
-
-        .total-box {
-            background: #eaf5ee;
-            border-radius: 12px;
-            padding: 20px;
-        }
-
-        .total-price {
-            font-size: 25px;
-            font-weight: 700;
-            color: #198754;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-    </style>
-</head>
-
-<body>
-
+@section('content')
+<div class="ticketing-page">
 <div class="container container-booking">
 
     <div class="mb-4">
@@ -282,6 +220,5 @@
     </script>
 
 @endif
-
-</body>
-</html>
+</div>
+@endsection
