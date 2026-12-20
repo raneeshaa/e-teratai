@@ -227,8 +227,19 @@ class ReportController extends Controller
     }
 
     /**
-     * Export laporan ke format Excel.
-     */
+ * Menampilkan halaman pilihan ekspor laporan.
+ */
+public function exportPage(): View
+{
+    return view('admin.reports.export');
+}
+
+/**
+ * Export laporan ke format Excel.
+ */
+public function export(Request $request): BinaryFileResponse
+{
+    // Isi method export lama tetap di sini.
     public function export(Request $request): BinaryFileResponse
     {
         $validated = $request->validate([

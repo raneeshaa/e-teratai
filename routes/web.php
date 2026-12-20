@@ -29,6 +29,9 @@ use App\Http\Controllers\Tenant\ProfileController as TenantProfileController;
 // PUBLIC ROUTES
 // =====================================================
 
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
 
 Route::post(
     '/midtrans/notification',
@@ -53,6 +56,7 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
+
 });
 
 
@@ -74,9 +78,10 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard
+        // DASHBOARD
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
+
 
         // =================================================
         // MANAJEMEN PENYEWAAN
@@ -91,15 +96,16 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/rentals/{rental}/verify', [AdminRentalController::class, 'verify'])
             ->name('rentals.verify');
 
-            // =================================================
-            // MANAJEMEN TRANSAKSI
-            // =================================================
 
-            Route::get('/transactions', [TransactionController::class, 'index'])
-                ->name('transactions.index');
+        // =================================================
+        // MANAJEMEN TRANSAKSI
+        // =================================================
 
-            Route::get('/transactions/{id}', [TransactionController::class, 'show'])
-                ->name('transactions.show');
+        Route::get('/transactions', [TransactionController::class, 'index'])
+            ->name('transactions.index');
+
+        Route::get('/transactions/{id}', [TransactionController::class, 'show'])
+            ->name('transactions.show');
 
 
         // =================================================
@@ -132,10 +138,19 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/reports', [ReportController::class, 'index'])
             ->name('reports.index');
 
-        Route::get('/reports/export', [ReportController::class, 'export'])
+        // Halaman pilihan ekspor laporan
+        Route::get('/reports/export', [ReportController::class, 'exportPage'])
             ->name('reports.export');
-    
+
+        // Proses download laporan
+        Route::get('/reports/export/download', [ReportController::class, 'exportDownload'])
+            ->name('reports.export.download');
+
+
+        // =================================================
         // MANAJEMEN JADWAL KUNJUNGAN
+        // =================================================
+
         Route::resource('ticket-sessions', TicketSessionController::class)
             ->except(['show'])
             ->parameters(['ticket-sessions' => 'session']);
@@ -144,6 +159,8 @@ Route::middleware(['auth', 'role:admin'])
             '/ticket-sessions/{session}/toggle',
             [TicketSessionController::class, 'toggle']
         )->name('ticket-sessions.toggle');
+
+
         // =================================================
         // ADMIN PROFILE
         // =================================================
@@ -172,13 +189,14 @@ Route::middleware(['auth', 'role:tenant'])
     ->name('tenant.')
     ->group(function () {
 
-        // Dashboard
+        Route::get('/', function () {
+            return redirect()->route('tenant.dashboard');
+        })->name('home');
+
+
+        // DASHBOARD
         Route::get('/dashboard', [TenantDashboardController::class, 'index'])
             ->name('dashboard');
-
-        // INFORMASI MENARA
-        Route::view('/informasi-menara', 'tenant.tower-information')
-            ->name('tower-information');
 
 
         // =================================================
@@ -208,8 +226,8 @@ Route::middleware(['auth', 'role:tenant'])
         Route::get('/ticket-bookings/{booking}', [TicketBookingController::class, 'show'])
             ->name('ticket-bookings.show');
 
-        Route::post('/ticket-bookings/{booking}/pay', [TicketBookingController::class, 'pay']
-            )->name('ticket-bookings.pay');
+        Route::post('/ticket-bookings/{booking}/pay', [TicketBookingController::class, 'pay'])
+            ->name('ticket-bookings.pay');
 
 
         // =================================================
@@ -224,7 +242,6 @@ Route::middleware(['auth', 'role:tenant'])
         // PENYEWAAN
         // =================================================
 
-        // Alur 1: Pengajuan Sewa
         Route::get('/rentals', [RentalController::class, 'index'])
             ->name('rentals.index');
 
@@ -252,9 +269,9 @@ Route::middleware(['auth', 'role:tenant'])
         Route::get('/rentals/{rental}/success', [RentalController::class, 'success'])
             ->name('rentals.success');
 
-        // Alur 2: Pemantauan Status Pengajuan
         Route::get('/rentals/{rental}', [RentalController::class, 'show'])
             ->name('rentals.show');
+
 
         // =================================================
         // PEMBAYARAN

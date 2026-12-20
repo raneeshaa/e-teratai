@@ -1,187 +1,473 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Transaksi Keuangan')
+@section('title', 'Data Transaksi')
+
+@section('breadcrumb', 'Data Transaksi')
 
 @section('content')
-<div class="space-y-6">
+<style>
+    .transaction-page {
+        color: #26332f;
+    }
 
-    {{-- PAGE HEADER --}}
-    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    .transaction-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .transaction-title {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -.8px;
+        margin-bottom: 5px;
+    }
+
+    .transaction-subtitle {
+        color: #77817b;
+        font-size: 13px;
+    }
+
+    .transaction-export {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 16px;
+        border: 1px solid #e5e9e5;
+        border-radius: 9px;
+        background: #fff;
+        color: #26332f;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .transaction-export:hover {
+        background: #f5f8f5;
+    }
+
+    .transaction-filter {
+        display: grid;
+        grid-template-columns: minmax(220px, 1.7fr) repeat(3, minmax(130px, .8fr));
+        gap: 12px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid #e5e9e5;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 2px rgba(0,0,0,.025);
+    }
+
+    .transaction-control {
+        width: 100%;
+        height: 40px;
+        padding: 0 13px;
+        border: 1px solid #e0e5e0;
+        border-radius: 8px;
+        background: #fff;
+        color: #39443e;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .transaction-control:focus {
+        border-color: #287e69;
+        box-shadow: 0 0 0 2px rgba(40,126,105,.1);
+    }
+
+    .transaction-search {
+        position: relative;
+    }
+
+    .transaction-search input {
+        padding-left: 38px;
+    }
+
+    .transaction-search-icon {
+        position: absolute;
+        top: 11px;
+        left: 13px;
+        color: #89928c;
+        font-size: 15px;
+    }
+
+    .transaction-filter-actions {
+        display: flex;
+        gap: 8px;
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+
+    .transaction-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .transaction-button-primary {
+        background: #174e3f;
+        color: #fff;
+    }
+
+    .transaction-button-primary:hover {
+        background: #103d31;
+    }
+
+    .transaction-button-secondary {
+        background: #fff;
+        color: #56615a;
+        border-color: #e0e5e0;
+    }
+
+    .transaction-button-secondary:hover {
+        background: #f7f8f6;
+    }
+
+    .transaction-table-card {
+        overflow: hidden;
+        border: 1px solid #e5e9e5;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0,0,0,.025);
+    }
+
+    .transaction-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .transaction-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .transaction-table thead {
+        background: #f7f8f4;
+    }
+
+    .transaction-table th {
+        padding: 16px;
+        color: #6c766f;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .transaction-table td {
+        padding: 16px;
+        border-top: 1px solid #edf0ed;
+        font-size: 12px;
+        color: #4e5952;
+    }
+
+    .transaction-table tbody tr {
+        transition: background .15s;
+    }
+
+    .transaction-table tbody tr:hover {
+        background: #f8faf8;
+    }
+
+    .transaction-code {
+        color: #174e3f;
+        font-weight: 700;
+    }
+
+    .transaction-customer {
+        color: #303b34;
+        font-weight: 600;
+    }
+
+    .transaction-amount {
+        color: #26332f !important;
+        font-weight: 700;
+    }
+
+    .transaction-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        color: #875b19;
+        background: #fff0d9;
+    }
+
+    .status-verified {
+        color: #245c87;
+        background: #e4f1fc;
+    }
+
+    .status-paid {
+        color: #176a49;
+        background: #d9f8e8;
+    }
+
+    .status-failed {
+        color: #994343;
+        background: #fdeaea;
+    }
+
+    .transaction-detail {
+        color: #174e3f;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .transaction-detail:hover {
+        text-decoration: underline;
+    }
+
+    .transaction-empty {
+        padding: 45px 20px !important;
+        text-align: center;
+        color: #89928c !important;
+        white-space: normal;
+    }
+
+    .transaction-table-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 18px;
+        border-top: 1px solid #e9ede9;
+    }
+
+    .transaction-count {
+        color: #7c857e;
+        font-size: 11px;
+    }
+
+    .transaction-pagination nav {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .transaction-pagination nav > div:first-child {
+        display: none;
+    }
+
+    .transaction-pagination nav span,
+    .transaction-pagination nav a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        border: 1px solid #e4e8e4;
+        border-radius: 7px;
+        color: #536058;
+        font-size: 11px;
+        text-decoration: none;
+    }
+
+    .transaction-pagination nav [aria-current="page"] span {
+        background: #174e3f;
+        border-color: #174e3f;
+        color: #fff;
+    }
+
+    .transaction-pagination nav a:hover {
+        background: #f1f6f2;
+    }
+
+    .transaction-alert {
+        padding: 12px 15px;
+        margin-bottom: 16px;
+        border-radius: 9px;
+        font-size: 12px;
+    }
+
+    .transaction-alert-success {
+        color: #166534;
+        background: #dcfce7;
+        border: 1px solid #bbf7d0;
+    }
+
+    .transaction-alert-error {
+        color: #991b1b;
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+    }
+
+    @media(max-width: 1000px) {
+        .transaction-filter {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 600px) {
+        .transaction-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .transaction-title {
+            font-size: 23px;
+        }
+
+        .transaction-filter {
+            grid-template-columns: 1fr;
+        }
+
+        .transaction-filter-actions {
+            grid-column: auto;
+            justify-content: flex-start;
+        }
+
+        .transaction-table-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="transaction-page">
+
+    {{-- HEADER --}}
+    <div class="transaction-header">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">
-                Data Transaksi
-            </h1>
-            <p class="mt-1 text-sm text-gray-500">
+            <h1 class="transaction-title">Manajemen Data Transaksi</h1>
+            <p class="transaction-subtitle">
                 Kelola dan pantau seluruh transaksi keuangan E-Teratai.
             </p>
         </div>
-
-        <a href="{{ route('admin.finance.index') }}"
-           class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-            Kembali ke Ringkasan
-        </a>
     </div>
 
-    {{-- NOTIFICATION --}}
+    {{-- NOTIFICATIONS --}}
     @if(session('success'))
-        <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div class="transaction-alert transaction-alert-success">
             {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
-        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div class="transaction-alert transaction-alert-error">
             {{ session('error') }}
         </div>
     @endif
 
-    {{-- FILTER SECTION --}}
-    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <form action="{{ route('admin.finance.transactions') }}"
+    {{-- FILTER --}}
+    <div class="transaction-filter">
+        <form id="transactionFilter"
+              action="{{ route('admin.finance.transactions') }}"
               method="GET"
-              class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+              style="display: contents;">
 
-            {{-- SEARCH --}}
-            <div class="xl:col-span-1">
-                <label for="search" class="mb-2 block text-sm font-medium text-gray-700">
-                    Cari Transaksi
-                </label>
-
+            <div class="transaction-search">
+                <span class="transaction-search-icon">⌕</span>
                 <input
                     type="text"
                     name="search"
-                    id="search"
                     value="{{ request('search') }}"
-                    placeholder="Kode transaksi / nama tenant"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700"
+                    placeholder="Cari ID transaksi atau nama..."
+                    class="transaction-control"
+                    aria-label="Cari transaksi"
                 >
             </div>
 
-            {{-- SERVICE FILTER --}}
-            <div>
-                <label for="service" class="mb-2 block text-sm font-medium text-gray-700">
-                    Jenis Layanan
-                </label>
+            <select name="service"
+                    class="transaction-control"
+                    aria-label="Filter layanan">
+                <option value="">Semua Layanan</option>
+                <option value="land" {{ request('service') === 'land' ? 'selected' : '' }}>
+                    Penyewaan Lahan
+                </option>
+                <option value="ticket" {{ request('service') === 'ticket' ? 'selected' : '' }}>
+                    Tiket Tower
+                </option>
+            </select>
 
-                <select
-                    name="service"
-                    id="service"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700"
-                >
-                    <option value="">Semua Layanan</option>
-                    <option value="land" {{ request('service') === 'land' ? 'selected' : '' }}>
-                        Penyewaan Lahan
-                    </option>
-                    <option value="ticket" {{ request('service') === 'ticket' ? 'selected' : '' }}>
-                        Tiket Tower
-                    </option>
-                </select>
-            </div>
+            <select name="status"
+                    class="transaction-control"
+                    aria-label="Filter status">
+                <option value="">Semua Status</option>
+                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>
+                    Menunggu
+                </option>
+                <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>
+                    Terverifikasi
+                </option>
+                <option value="paid" {{ request('status') === 'paid' ? 'selected' : '' }}>
+                    Lunas
+                </option>
+                <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>
+                    Ditolak / Gagal
+                </option>
+            </select>
 
-            {{-- STATUS FILTER --}}
-            <div>
-                <label for="status" class="mb-2 block text-sm font-medium text-gray-700">
-                    Status Pembayaran
-                </label>
+            <select name="sort"
+                    class="transaction-control"
+                    aria-label="Urutkan transaksi">
+                <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>
+                    Terbaru
+                </option>
+                <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>
+                    Terlama
+                </option>
+                <option value="highest" {{ request('sort') === 'highest' ? 'selected' : '' }}>
+                    Nominal Tertinggi
+                </option>
+                <option value="lowest" {{ request('sort') === 'lowest' ? 'selected' : '' }}>
+                    Nominal Terendah
+                </option>
+            </select>
 
-                <select
-                    name="status"
-                    id="status"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700"
-                >
-                    <option value="">Semua Status</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>
-                        Menunggu
-                    </option>
-                    <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>
-                        Terverifikasi
-                    </option>
-                    <option value="paid" {{ request('status') === 'paid' ? 'selected' : '' }}>
-                        Lunas
-                    </option>
-                    <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>
-                        Ditolak / Gagal
-                    </option>
-                </select>
-            </div>
-
-            {{-- SORT --}}
-            <div>
-                <label for="sort" class="mb-2 block text-sm font-medium text-gray-700">
-                    Urutkan
-                </label>
-
-                <select
-                    name="sort"
-                    id="sort"
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700"
-                >
-                    <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>
-                        Terbaru
-                    </option>
-                    <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>
-                        Terlama
-                    </option>
-                    <option value="highest" {{ request('sort') === 'highest' ? 'selected' : '' }}>
-                        Nominal Tertinggi
-                    </option>
-                    <option value="lowest" {{ request('sort') === 'lowest' ? 'selected' : '' }}>
-                        Nominal Terendah
-                    </option>
-                </select>
-            </div>
-
-            {{-- BUTTONS --}}
-            <div class="flex gap-2 md:col-span-2 xl:col-span-4">
-                <button
-                    type="submit"
-                    class="rounded-lg bg-green-800 px-5 py-2 text-sm font-semibold text-white hover:bg-green-900"
-                >
+            <div class="transaction-filter-actions">
+                <button type="submit"
+                        class="transaction-button transaction-button-primary">
                     Terapkan Filter
                 </button>
 
-                <a
-                    href="{{ route('admin.finance.transactions') }}"
-                    class="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
+                <a href="{{ route('admin.finance.transactions') }}"
+                   class="transaction-button transaction-button-secondary">
                     Reset
                 </a>
             </div>
         </form>
     </div>
 
-    {{-- TRANSACTION TABLE --}}
-    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    {{-- TABLE --}}
+    <div class="transaction-table-card">
 
-        <div class="flex flex-col justify-between gap-2 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center">
-            <div>
-                <h2 class="font-semibold text-gray-800">
-                    Daftar Transaksi
-                </h2>
-                <p class="mt-1 text-xs text-gray-500">
-                    Menampilkan {{ $transactions->count() }} dari {{ $transactions->total() }} transaksi.
-                </p>
-            </div>
-        </div>
-
-        <div class="overflow-x-auto">
-            <table class="w-full whitespace-nowrap text-left text-sm">
-
-                <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+        <div class="transaction-table-wrapper">
+            <table class="transaction-table">
+                <thead>
                     <tr>
-                        <th class="px-5 py-4">No.</th>
-                        <th class="px-5 py-4">Kode Transaksi</th>
-                        <th class="px-5 py-4">Tenant / Pemesan</th>
-                        <th class="px-5 py-4">Jenis Layanan</th>
-                        <th class="px-5 py-4">Tanggal</th>
-                        <th class="px-5 py-4">Nominal</th>
-                        <th class="px-5 py-4">Status</th>
-                        <th class="px-5 py-4 text-center">Aksi</th>
+                        <th>No.</th>
+                        <th>ID Transaksi</th>
+                        <th>Pelanggan / Penyewa</th>
+                        <th>Kategori</th>
+                        <th>Tanggal</th>
+                        <th>Nominal</th>
+                        <th>Status</th>
+                        <th style="text-align:center;">Aksi</th>
                     </tr>
                 </thead>
 
-                <tbody class="divide-y divide-gray-100">
-
+                <tbody>
                     @forelse($transactions as $index => $transaction)
 
                         @php
@@ -191,103 +477,96 @@
                                 'pending' => 'Menunggu',
                                 'verified' => 'Terverifikasi',
                                 'paid' => 'Lunas',
-                                'failed' => 'Ditolak / Gagal',
+                                'failed' => 'Gagal',
                             ];
 
                             $statusClasses = [
-                                'pending' => 'bg-yellow-100 text-yellow-800',
-                                'verified' => 'bg-blue-100 text-blue-800',
-                                'paid' => 'bg-green-100 text-green-800',
-                                'failed' => 'bg-red-100 text-red-800',
+                                'pending' => 'status-pending',
+                                'verified' => 'status-verified',
+                                'paid' => 'status-paid',
+                                'failed' => 'status-failed',
                             ];
 
                             $serviceLabel = ($transaction->service ?? '') === 'ticket'
-                                ? 'Tiket Tower'
-                                : 'Penyewaan Lahan';
+                                ? 'Tiket Menara'
+                                : 'Sewa Lahan';
                         @endphp
 
-                        <tr class="transition hover:bg-gray-50">
+                        <tr>
+                            <td>{{ $transactions->firstItem() + $index }}</td>
 
-                            <td class="px-5 py-4 text-gray-500">
-                                {{ $transactions->firstItem() + $index }}
-                            </td>
-
-                            <td class="px-5 py-4">
-                                <span class="font-semibold text-gray-800">
+                            <td>
+                                <span class="transaction-code">
                                     {{ $transaction->code ?? '-' }}
                                 </span>
                             </td>
 
-                            <td class="px-5 py-4">
-                                <span class="font-medium text-gray-800">
+                            <td>
+                                <span class="transaction-customer">
                                     {{ $transaction->customer ?? '-' }}
                                 </span>
                             </td>
 
-                            <td class="px-5 py-4 text-gray-600">
-                                {{ $serviceLabel }}
-                            </td>
+                            <td>{{ $serviceLabel }}</td>
 
-                            <td class="px-5 py-4 text-gray-600">
+                            <td>
                                 {{ $transaction->date
                                     ? \Carbon\Carbon::parse($transaction->date)->format('d M Y')
                                     : '-' }}
                             </td>
 
-                            <td class="px-5 py-4 font-semibold text-gray-800">
+                            <td class="transaction-amount">
                                 Rp {{ number_format((float) ($transaction->amount ?? 0), 0, ',', '.') }}
                             </td>
 
-                            <td class="px-5 py-4">
-                                <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $statusClasses[$status] ?? 'bg-gray-100 text-gray-700' }}">
+                            <td>
+                                <span class="transaction-status {{ $statusClasses[$status] ?? 'status-pending' }}">
                                     {{ $statusLabels[$status] ?? ucfirst($status) }}
                                 </span>
                             </td>
 
-                            <td class="px-5 py-4 text-center">
+                            <td style="text-align:center;">
                                 @if(!empty($transaction->detail_url))
-                                    <a
-                                        href="{{ $transaction->detail_url }}"
-                                        class="inline-flex rounded-lg border border-green-800 px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-50"
-                                    >
+                                    <a href="{{ $transaction->detail_url }}"
+                                       class="transaction-detail">
                                         Detail
                                     </a>
                                 @else
-                                    <span class="text-xs text-gray-400">Tidak tersedia</span>
+                                    <span style="color:#9ca39e;font-size:11px;">
+                                        Tidak tersedia
+                                    </span>
                                 @endif
                             </td>
-
                         </tr>
 
                     @empty
-
                         <tr>
-                            <td colspan="8" class="px-5 py-12 text-center">
-                                <div class="text-gray-400">
-                                    <p class="font-medium text-gray-600">
-                                        Tidak ada transaksi ditemukan.
-                                    </p>
-                                    <p class="mt-1 text-xs">
-                                        Coba ubah kata kunci atau filter pencarian.
-                                    </p>
-                                </div>
+                            <td colspan="8" class="transaction-empty">
+                                <strong>Tidak ada transaksi ditemukan.</strong>
+                                <p style="margin-top:5px;">
+                                    Coba ubah kata kunci atau filter pencarian.
+                                </p>
                             </td>
                         </tr>
-
                     @endforelse
-
                 </tbody>
             </table>
         </div>
 
-        {{-- PAGINATION --}}
-        @if($transactions->hasPages())
-            <div class="border-t border-gray-200 px-5 py-4">
-                {{ $transactions->withQueryString()->links() }}
+        {{-- FOOTER AND PAGINATION --}}
+        <div class="transaction-table-footer">
+            <div class="transaction-count">
+                Menampilkan {{ $transactions->count() }}
+                dari {{ $transactions->total() }} transaksi
             </div>
-        @endif
+
+            @if($transactions->hasPages())
+                <div class="transaction-pagination">
+                    {{ $transactions->withQueryString()->links() }}
+                </div>
+            @endif
+        </div>
 
     </div>
-
 </div>
 @endsection
