@@ -5,582 +5,279 @@
 
 @section('content')
 
-<style>
-    .report-page { color: #26332f; }
-
-    .report-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-bottom: 25px;
-    }
-
-    .report-title {
-        font-size: 28px;
-        font-weight: 750;
-        letter-spacing: -.6px;
-    }
-
-    .report-subtitle {
-        margin-top: 5px;
-        color: #7c867f;
-        font-size: 13px;
-    }
-
-    .report-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 9px;
-    }
-
-    .report-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 39px;
-        padding: 9px 15px;
-        border: 1px solid transparent;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .report-primary {
-        color: #fff;
-        background: #174e3f;
-    }
-
-    .report-primary:hover { background: #103d31; }
-
-    .report-secondary {
-        color: #56615a;
-        background: #fff;
-        border-color: #e0e5e0;
-    }
-
-    .report-secondary:hover { background: #f5f8f5; }
-
-    .report-filter {
-        padding: 18px;
-        margin-bottom: 25px;
-        border: 1px solid #e5e9e5;
-        border-radius: 11px;
-        background: #fff;
-    }
-
-    .report-filter h2,
-    .report-section-heading h2,
-    .report-table-heading h2 {
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    .report-filter-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-        align-items: end;
-        gap: 13px;
-        margin-top: 15px;
-    }
-
-    .report-label {
-        display: block;
-        margin-bottom: 7px;
-        color: #59645d;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .report-input {
-        width: 100%;
-        height: 39px;
-        padding: 0 11px;
-        border: 1px solid #e0e5e0;
-        border-radius: 7px;
-        background: #fff;
-        font-size: 12px;
-        outline: none;
-    }
-
-    .report-input:focus {
-        border-color: #287e69;
-        box-shadow: 0 0 0 2px rgba(40,126,105,.1);
-    }
-
-    .report-filter-actions {
-        display: flex;
-        gap: 8px;
-    }
-
-    .report-period {
-        margin-top: 13px;
-        color: #879189;
-        font-size: 11px;
-    }
-
-    .report-section { margin-bottom: 24px; }
-
-    .report-section-heading { margin-bottom: 13px; }
-
-    .report-section-heading p,
-    .report-table-heading p {
-        margin-top: 4px;
-        color: #879189;
-        font-size: 11px;
-    }
-
-    .report-kpis {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-    }
-
-    .report-kpi {
-        min-width: 0;
-        padding: 19px;
-        border: 1px solid #e5e9e5;
-        border-radius: 11px;
-        background: #fff;
-    }
-
-    .report-kpi-label {
-        color: #7b857e;
-        font-size: 11px;
-    }
-
-    .report-kpi-value {
-        margin-top: 10px;
-        color: #26332f;
-        font-size: clamp(18px, 2vw, 25px);
-        font-weight: 750;
-        overflow-wrap: anywhere;
-    }
-
-    .report-kpi-value.green { color: #174e3f; }
-    .report-kpi-value.yellow { color: #a77924; }
-    .report-kpi-value.red { color: #bd5151; }
-
-    .report-kpi-note {
-        margin-top: 8px;
-        color: #929b94;
-        font-size: 10px;
-        line-height: 1.5;
-    }
-
-    .report-ticket-summary {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .report-ticket-card {
-        padding: 16px;
-        border: 1px solid #e5e9e5;
-        border-radius: 10px;
-        background: #fff;
-    }
-
-    .report-ticket-card p {
-        color: #7b857e;
-        font-size: 11px;
-    }
-
-    .report-ticket-card strong {
-        display: block;
-        margin-top: 8px;
-        color: #303c34;
-        font-size: 23px;
-    }
-
-    .report-ticket-card.paid strong { color: #287e69; }
-    .report-ticket-card.pending strong { color: #a77924; }
-
-    .report-table-card {
-        overflow: hidden;
-        margin-bottom: 22px;
-        border: 1px solid #e5e9e5;
-        border-radius: 11px;
-        background: #fff;
-    }
-
-    .report-table-heading {
-        padding: 17px 19px;
-        border-bottom: 1px solid #e9ede9;
-    }
-
-    .report-table-wrapper { overflow-x: auto; }
-
-    .report-table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-        white-space: nowrap;
-    }
-
-    .report-table thead { background: #f7f8f4; }
-
-    .report-table th {
-        padding: 14px 16px;
-        color: #69736c;
-        font-size: 10px;
-        font-weight: 700;
-    }
-
-    .report-table td {
-        padding: 14px 16px;
-        border-top: 1px solid #edf0ed;
-        color: #59645d;
-        font-size: 11px;
-    }
-
-    .report-table tbody tr:hover { background: #fafbf9; }
-
-    .report-table .primary-cell,
-    .report-table .money-cell {
-        color: #303c34;
-        font-weight: 650;
-    }
-
-    .report-badge {
-        display: inline-flex;
-        padding: 5px 9px;
-        border-radius: 30px;
-        font-size: 10px;
-        font-weight: 700;
-    }
-
-    .report-badge.green { color: #176a49; background: #d9f8e8; }
-    .report-badge.blue { color: #245c87; background: #e4f1fc; }
-    .report-badge.yellow { color: #875b19; background: #fff0d9; }
-    .report-badge.red { color: #994343; background: #fdeaea; }
-
-    .report-empty {
-        padding: 30px 15px !important;
-        text-align: center;
-        color: #89928c !important;
-        white-space: normal;
-    }
-
-    .report-table-footer {
-        padding: 13px 17px;
-        border-top: 1px solid #e9ede9;
-    }
-
-    .report-note {
-        padding: 15px 17px;
-        border: 1px solid #f0dfb6;
-        border-radius: 10px;
-        background: #fffaf0;
-    }
-
-    .report-note h3 {
-        color: #84621f;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    .report-note p {
-        margin-top: 5px;
-        color: #91743b;
-        font-size: 11px;
-        line-height: 1.6;
-    }
-
-    .report-pagination nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
-
-    .report-pagination nav > div:first-child { display: none; }
-
-    .report-pagination nav span,
-    .report-pagination nav a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 30px;
-        height: 30px;
-        padding: 0 8px;
-        border: 1px solid #e4e8e4;
-        border-radius: 6px;
-        color: #536058;
-        font-size: 10px;
-        text-decoration: none;
-    }
-
-    .report-pagination nav [aria-current="page"] span {
-        color: #fff;
-        background: #174e3f;
-        border-color: #174e3f;
-    }
-
-    @media(max-width: 1000px) {
-        .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media(max-width: 650px) {
-        .report-title { font-size: 23px; }
-        .report-filter-grid,
-        .report-kpis,
-        .report-ticket-summary { grid-template-columns: 1fr; }
-        .report-filter-actions { flex-wrap: wrap; }
-        .report-actions { width: 100%; }
-        .report-actions .report-button { flex: 1; }
-    }
-
-    @media print {
-        .admin-sidebar,
-        .admin-topbar,
-        .report-actions,
-        .report-filter,
-        .report-pagination { display: none !important; }
-
-        .admin-main {
-            margin-left: 0 !important;
-        }
-
-        .admin-content {
-            padding: 0 !important;
-            max-width: 100% !important;
-        }
-
-        body { background: #fff !important; }
-
-        .report-table-card,
-        .report-kpi { break-inside: avoid; box-shadow: none; }
-    }
-</style>
-
-<div class="report-page">
+<div class="space-y-6">
 
     {{-- HEADER --}}
-    <div class="report-header">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-            <h1 class="report-title">Manajemen Laporan</h1>
-            <p class="report-subtitle">
-                Kelola dan pantau laporan transaksi keuangan E-Teratai.
+            <h1 class="text-2xl font-bold text-gray-800">
+                Manajemen Laporan
+            </h1>
+            <p class="mt-1 text-sm text-gray-500">
+                Laporan transaksi dan keuangan E-Teratai.
             </p>
         </div>
 
-        <div class="report-actions">
+        <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.finance.index') }}"
-               class="report-button report-secondary">
+               class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                 Ringkasan Keuangan
             </a>
 
-            <a href="{{ route('admin.reports.export') }}"
-               class="report-button report-primary">
-                <svg width="15" height="15" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
-                    <path d="M4 17v3h16v-3"/>
+            <a href="{{ route('admin.reports.export', [
+                'start_date' => $startDate,
+                'end_date' => $endDate
+            ]) }}"
+               class="inline-flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="h-4 w-4"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="2">
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" />
                 </svg>
-                Ekspor Laporan
+                Export Excel
             </a>
 
-            <button type="button" onclick="window.print()"
-                    class="report-button report-secondary">
+            <button type="button"
+                    onclick="window.print()"
+                    class="rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900">
                 Cetak Laporan
             </button>
         </div>
     </div>
 
-    {{-- FILTER --}}
-    <section class="report-filter">
-        <h2>Filter Periode Laporan</h2>
+    {{-- FILTER PERIODE --}}
+    <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-4 font-semibold text-gray-800">
+            Filter Periode Laporan
+        </h2>
 
         <form action="{{ route('admin.reports.index') }}"
-              method="GET" class="report-filter-grid">
+              method="GET"
+              class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
 
             <div>
-                <label for="start_date" class="report-label">Tanggal Mulai</label>
-                <input type="date" id="start_date" name="start_date"
-                       value="{{ $startDate }}" class="report-input">
+                <label for="start_date"
+                       class="mb-2 block text-sm font-medium text-gray-700">
+                    Tanggal Mulai
+                </label>
+                <input type="date"
+                       id="start_date"
+                       name="start_date"
+                       value="{{ $startDate }}"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:outline-none">
+
                 @error('start_date')
-                    <p style="color:#c24141;font-size:11px;">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
-                <label for="end_date" class="report-label">Tanggal Akhir</label>
-                <input type="date" id="end_date" name="end_date"
-                       value="{{ $endDate }}" min="{{ $startDate }}"
-                       class="report-input">
+                <label for="end_date"
+                       class="mb-2 block text-sm font-medium text-gray-700">
+                    Tanggal Akhir
+                </label>
+                <input type="date"
+                       id="end_date"
+                       name="end_date"
+                       value="{{ $endDate }}"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:outline-none">
+
                 @error('end_date')
-                    <p style="color:#c24141;font-size:11px;">{{ $message }}</p>
+                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="report-filter-actions">
-                <button type="submit" class="report-button report-primary">
+            <div class="flex items-end gap-2 md:col-span-2">
+                <button type="submit"
+                        class="rounded-lg bg-green-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">
                     Terapkan Filter
                 </button>
 
                 <a href="{{ route('admin.reports.index') }}"
-                   class="report-button report-secondary">
+                   class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
                     Reset
                 </a>
             </div>
         </form>
 
-        <p class="report-period">
+        <p class="mt-4 text-xs text-gray-500">
             Periode:
             {{ \Carbon\Carbon::parse($startDate)->format('d M Y') }}
-            – {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}
+            –
+            {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}
         </p>
     </section>
 
     {{-- RINGKASAN KEUANGAN --}}
-    <section class="report-section">
-        <div class="report-section-heading">
-            <h2>Ringkasan Keuangan</h2>
-            <p>Rekapitulasi penerimaan berdasarkan status pembayaran.</p>
+    <section>
+        <div class="mb-4">
+            <h2 class="font-semibold text-gray-800">Ringkasan Keuangan</h2>
+            <p class="mt-1 text-xs text-gray-500">
+                Rekapitulasi penerimaan berdasarkan status pembayaran.
+            </p>
         </div>
 
-        <div class="report-kpis">
-            <div class="report-kpi">
-                <p class="report-kpi-label">Total Pendapatan</p>
-                <h3 class="report-kpi-value green">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Total Pendapatan</p>
+                <h3 class="mt-3 text-2xl font-bold text-green-800">
                     Rp {{ number_format($summary['total_income'], 0, ',', '.') }}
                 </h3>
-                <p class="report-kpi-note">Penerimaan terverifikasi dan lunas.</p>
+                <p class="mt-2 text-xs text-gray-400">
+                    Seluruh penerimaan terverifikasi dan lunas.
+                </p>
             </div>
 
-            <div class="report-kpi">
-                <p class="report-kpi-label">Pendapatan Penyewaan Lahan</p>
-                <h3 class="report-kpi-value">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Pendapatan Penyewaan Lahan</p>
+                <h3 class="mt-3 text-2xl font-bold text-gray-800">
                     Rp {{ number_format($summary['total_land_income'], 0, ',', '.') }}
                 </h3>
-                <p class="report-kpi-note">Pembayaran berstatus verified.</p>
+                <p class="mt-2 text-xs text-gray-400">
+                    Pembayaran berstatus verified.
+                </p>
             </div>
 
-            <div class="report-kpi">
-                <p class="report-kpi-label">Pendapatan Tiket Tower</p>
-                <h3 class="report-kpi-value">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Pendapatan Tiket Tower</p>
+                <h3 class="mt-3 text-2xl font-bold text-gray-800">
                     Rp {{ number_format($summary['total_ticket_income'], 0, ',', '.') }}
                 </h3>
-                <p class="report-kpi-note">Booking berstatus paid.</p>
+                <p class="mt-2 text-xs text-gray-400">
+                    Booking berstatus paid.
+                </p>
             </div>
 
-            <div class="report-kpi">
-                <p class="report-kpi-label">Total Transaksi Penyewaan</p>
-                <h3 class="report-kpi-value">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Total Transaksi</p>
+                <h3 class="mt-3 text-2xl font-bold text-gray-800">
                     {{ number_format($summary['total_transactions'], 0, ',', '.') }}
                 </h3>
-                <p class="report-kpi-note">Jumlah transaksi penyewaan lahan.</p>
+                <p class="mt-2 text-xs text-gray-400">
+                    Transaksi penyewaan lahan.
+                </p>
             </div>
+
         </div>
     </section>
 
     {{-- STATUS TRANSAKSI --}}
-    <section class="report-section">
-        <div class="report-section-heading">
-            <h2>Ringkasan Status Transaksi</h2>
-        </div>
+    <section>
+        <h2 class="mb-4 font-semibold text-gray-800">
+            Ringkasan Status Transaksi
+        </h2>
 
-        <div class="report-kpis">
-            <div class="report-kpi">
-                <p class="report-kpi-label">Transaksi Pending</p>
-                <h3 class="report-kpi-value yellow">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Transaksi Pending</p>
+                <h3 class="mt-2 text-2xl font-bold text-yellow-700">
                     {{ number_format($summary['pending_transactions'], 0, ',', '.') }}
                 </h3>
             </div>
 
-            <div class="report-kpi">
-                <p class="report-kpi-label">Transaksi Selesai</p>
-                <h3 class="report-kpi-value green">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Transaksi Selesai</p>
+                <h3 class="mt-2 text-2xl font-bold text-green-700">
                     {{ number_format($summary['completed_transactions'], 0, ',', '.') }}
                 </h3>
             </div>
 
-            <div class="report-kpi">
-                <p class="report-kpi-label">Pembayaran Pending</p>
-                <h3 class="report-kpi-value yellow">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Pembayaran Pending</p>
+                <h3 class="mt-2 text-2xl font-bold text-yellow-700">
                     {{ number_format($summary['pending_payments'], 0, ',', '.') }}
                 </h3>
             </div>
 
-            <div class="report-kpi">
-                <p class="report-kpi-label">Pembayaran Ditolak</p>
-                <h3 class="report-kpi-value red">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Pembayaran Ditolak</p>
+                <h3 class="mt-2 text-2xl font-bold text-red-700">
                     {{ number_format($summary['rejected_payments'], 0, ',', '.') }}
                 </h3>
             </div>
+
         </div>
     </section>
 
     {{-- RINGKASAN TIKET --}}
-    <section class="report-section">
-        <div class="report-section-heading">
-            <h2>Ringkasan Pemesanan Tiket</h2>
-        </div>
+    <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h2 class="font-semibold text-gray-800">
+            Ringkasan Pemesanan Tiket
+        </h2>
 
-        <div class="report-ticket-summary">
-            <div class="report-ticket-card">
-                <p>Total Booking</p>
-                <strong>{{ number_format($summary['total_ticket_bookings'], 0, ',', '.') }}</strong>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+            <div class="rounded-lg bg-gray-50 p-4">
+                <p class="text-sm text-gray-500">Total Booking</p>
+                <p class="mt-2 text-2xl font-bold text-gray-800">
+                    {{ number_format($summary['total_ticket_bookings'], 0, ',', '.') }}
+                </p>
             </div>
 
-            <div class="report-ticket-card paid">
-                <p>Booking Lunas</p>
-                <strong>{{ number_format($summary['paid_ticket_bookings'], 0, ',', '.') }}</strong>
+            <div class="rounded-lg bg-green-50 p-4">
+                <p class="text-sm text-gray-500">Booking Lunas</p>
+                <p class="mt-2 text-2xl font-bold text-green-800">
+                    {{ number_format($summary['paid_ticket_bookings'], 0, ',', '.') }}
+                </p>
             </div>
 
-            <div class="report-ticket-card pending">
-                <p>Booking Pending</p>
-                <strong>{{ number_format($summary['pending_ticket_bookings'], 0, ',', '.') }}</strong>
+            <div class="rounded-lg bg-yellow-50 p-4">
+                <p class="text-sm text-gray-500">Booking Pending</p>
+                <p class="mt-2 text-2xl font-bold text-yellow-800">
+                    {{ number_format($summary['pending_ticket_bookings'], 0, ',', '.') }}
+                </p>
             </div>
+
         </div>
     </section>
 
     {{-- REKAP LAYANAN --}}
-    <section class="report-table-card">
-        <div class="report-table-heading">
-            <h2>Rekapitulasi Berdasarkan Layanan</h2>
-            <p>Perbandingan penerimaan dari setiap layanan.</p>
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 px-5 py-4">
+            <h2 class="font-semibold text-gray-800">
+                Rekapitulasi Berdasarkan Layanan
+            </h2>
         </div>
 
-        <div class="report-table-wrapper">
-            <table class="report-table">
-                <thead>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                     <tr>
-                        <th>Jenis Layanan</th>
-                        <th style="text-align:center;">Jumlah Transaksi</th>
-                        <th style="text-align:right;">Total Pendapatan</th>
+                        <th class="px-5 py-4">Jenis Layanan</th>
+                        <th class="px-5 py-4 text-center">Jumlah Pembayaran</th>
+                        <th class="px-5 py-4 text-right">Total Pendapatan</th>
                     </tr>
                 </thead>
 
-                <tbody>
-                    @forelse($serviceRecap as $service)
+                <tbody class="divide-y divide-gray-100">
+                    @foreach($serviceRecap as $service)
                         <tr>
-                            <td class="primary-cell">{{ $service['name'] }}</td>
-                            <td style="text-align:center;">
+                            <td class="px-5 py-4 font-medium text-gray-800">
+                                {{ $service['name'] }}
+                            </td>
+                            <td class="px-5 py-4 text-center text-gray-600">
                                 {{ number_format($service['transactions'], 0, ',', '.') }}
                             </td>
-                            <td class="money-cell" style="text-align:right;">
+                            <td class="px-5 py-4 text-right font-semibold text-gray-800">
                                 Rp {{ number_format($service['revenue'], 0, ',', '.') }}
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="report-empty">Belum ada data layanan.</td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
 
-                <tfoot>
+                <tfoot class="bg-gray-50">
                     <tr>
-                        <td colspan="2" style="padding:15px 16px;font-weight:700;">
+                        <td colspan="2" class="px-5 py-4 font-bold text-gray-800">
                             Total Pendapatan
                         </td>
-                        <td style="padding:15px 16px;text-align:right;color:#174e3f;font-weight:750;">
+                        <td class="px-5 py-4 text-right font-bold text-green-800">
                             Rp {{ number_format($summary['total_income'], 0, ',', '.') }}
                         </td>
                     </tr>
@@ -589,59 +286,71 @@
         </div>
     </section>
 
-    {{-- LAPORAN TRANSAKSI --}}
-    <section class="report-table-card">
-        <div class="report-table-heading">
-            <h2>Laporan Transaksi Penyewaan</h2>
-            <p>Data transaksi penyewaan lahan pada periode terpilih.</p>
+    {{-- TABEL TRANSAKSI --}}
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 px-5 py-4">
+            <h2 class="font-semibold text-gray-800">
+                Laporan Transaksi Penyewaan
+            </h2>
+            <p class="mt-1 text-xs text-gray-500">
+                Data transaksi penyewaan lahan pada periode terpilih.
+            </p>
         </div>
 
-        <div class="report-table-wrapper">
-            <table class="report-table">
-                <thead>
+        <div class="overflow-x-auto">
+            <table class="w-full whitespace-nowrap text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                     <tr>
-                        <th>No.</th>
-                        <th>Kode Transaksi</th>
-                        <th>Nama Tenant</th>
-                        <th>Total Tagihan</th>
-                        <th>DP</th>
-                        <th>Status</th>
-                        <th>Tanggal</th>
+                        <th class="px-5 py-4">No.</th>
+                        <th class="px-5 py-4">Kode Transaksi</th>
+                        <th class="px-5 py-4">Nama Tenant</th>
+                        <th class="px-5 py-4">Total Tagihan</th>
+                        <th class="px-5 py-4">DP</th>
+                        <th class="px-5 py-4">Status</th>
+                        <th class="px-5 py-4">Tanggal</th>
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody class="divide-y divide-gray-100">
                     @forelse($transactions as $transaction)
-                        @php
-                            $transactionStatus = $transaction->status;
-                            $transactionBadge = match ($transactionStatus) {
-                                'completed' => 'green',
-                                'approved' => 'blue',
-                                'rejected' => 'red',
-                                default => 'yellow',
-                            };
-                        @endphp
-
-                        <tr>
-                            <td>{{ $transactions->firstItem() + $loop->index }}</td>
-                            <td class="primary-cell">{{ $transaction->transaction_code }}</td>
-                            <td>{{ $transaction->tenant?->name ?? '-' }}</td>
-                            <td class="money-cell">
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-5 py-4 text-gray-500">
+                                {{ $transactions->firstItem() + $loop->index }}
+                            </td>
+                            <td class="px-5 py-4 font-semibold text-gray-800">
+                                {{ $transaction->transaction_code }}
+                            </td>
+                            <td class="px-5 py-4 text-gray-700">
+                                {{ $transaction->tenant?->name ?? '-' }}
+                            </td>
+                            <td class="px-5 py-4 text-gray-700">
                                 Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}
                             </td>
-                            <td>
+                            <td class="px-5 py-4 text-gray-700">
                                 Rp {{ number_format((float) $transaction->dp_amount, 0, ',', '.') }}
                             </td>
-                            <td>
-                                <span class="report-badge {{ $transactionBadge }}">
+                            <td class="px-5 py-4">
+                                @php
+                                    $transactionStatus = $transaction->status;
+                                    $transactionBadge = match ($transactionStatus) {
+                                        'completed' => 'bg-green-100 text-green-800',
+                                        'approved' => 'bg-blue-100 text-blue-800',
+                                        'rejected' => 'bg-red-100 text-red-800',
+                                        default => 'bg-yellow-100 text-yellow-800',
+                                    };
+                                @endphp
+
+                                <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $transactionBadge }}">
                                     {{ ucfirst($transactionStatus) }}
                                 </span>
                             </td>
-                            <td>{{ $transaction->created_at?->format('d-m-Y') ?? '-' }}</td>
+                            <td class="px-5 py-4 text-gray-600">
+                                {{ $transaction->created_at?->format('d-m-Y') ?? '-' }}
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="report-empty">
+                            <td colspan="7" class="px-5 py-10 text-center text-gray-500">
                                 Belum ada data transaksi pada periode ini.
                             </td>
                         </tr>
@@ -650,68 +359,78 @@
             </table>
         </div>
 
-        <div class="report-table-footer report-pagination">
-            {{ $transactions->withQueryString()->links() }}
+        <div class="border-t border-gray-200 px-5 py-4">
+            {{ $transactions->links() }}
         </div>
     </section>
 
-    {{-- LAPORAN PEMBAYARAN --}}
-    <section class="report-table-card">
-        <div class="report-table-heading">
-            <h2>Laporan Pembayaran Penyewaan</h2>
-            <p>Riwayat pembayaran untuk transaksi penyewaan lahan.</p>
+    {{-- TABEL PEMBAYARAN --}}
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 px-5 py-4">
+            <h2 class="font-semibold text-gray-800">
+                Laporan Pembayaran Penyewaan
+            </h2>
+            <p class="mt-1 text-xs text-gray-500">
+                Riwayat pembayaran untuk transaksi penyewaan lahan.
+            </p>
         </div>
 
-        <div class="report-table-wrapper">
-            <table class="report-table">
-                <thead>
+        <div class="overflow-x-auto">
+            <table class="w-full whitespace-nowrap text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                     <tr>
-                        <th>No.</th>
-                        <th>Kode Transaksi</th>
-                        <th>Tenant</th>
-                        <th>Jenis Pembayaran</th>
-                        <th>Nominal</th>
-                        <th>Metode</th>
-                        <th>Status</th>
-                        <th>Tanggal</th>
+                        <th class="px-5 py-4">No.</th>
+                        <th class="px-5 py-4">Kode Transaksi</th>
+                        <th class="px-5 py-4">Tenant</th>
+                        <th class="px-5 py-4">Jenis Pembayaran</th>
+                        <th class="px-5 py-4">Nominal</th>
+                        <th class="px-5 py-4">Metode</th>
+                        <th class="px-5 py-4">Status</th>
+                        <th class="px-5 py-4">Tanggal</th>
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody class="divide-y divide-gray-100">
                     @forelse($payments as $payment)
-                        @php
-                            $paymentBadge = match ($payment->status) {
-                                'verified' => 'green',
-                                'rejected' => 'red',
-                                default => 'yellow',
-                            };
-                        @endphp
-
-                        <tr>
-                            <td>{{ $payments->firstItem() + $loop->index }}</td>
-                            <td class="primary-cell">
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-5 py-4 text-gray-500">
+                                {{ $payments->firstItem() + $loop->index }}
+                            </td>
+                            <td class="px-5 py-4 font-semibold text-gray-800">
                                 {{ $payment->transaction?->transaction_code ?? '-' }}
                             </td>
-                            <td>{{ $payment->transaction?->tenant?->name ?? '-' }}</td>
-                            <td>{{ strtoupper($payment->payment_type ?? '-') }}</td>
-                            <td class="money-cell">
+                            <td class="px-5 py-4 text-gray-700">
+                                {{ $payment->transaction?->tenant?->name ?? '-' }}
+                            </td>
+                            <td class="px-5 py-4 text-gray-700">
+                                {{ strtoupper($payment->payment_type ?? '-') }}
+                            </td>
+                            <td class="px-5 py-4 font-medium text-gray-800">
                                 Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}
                             </td>
-                            <td>{{ $payment->payment_method ?? '-' }}</td>
-                            <td>
-                                <span class="report-badge {{ $paymentBadge }}">
+                            <td class="px-5 py-4 text-gray-600">
+                                {{ $payment->payment_method ?? '-' }}
+                            </td>
+                            <td class="px-5 py-4">
+                                @php
+                                    $paymentBadge = match ($payment->status) {
+                                        'verified' => 'bg-green-100 text-green-800',
+                                        'rejected' => 'bg-red-100 text-red-800',
+                                        default => 'bg-yellow-100 text-yellow-800',
+                                    };
+                                @endphp
+
+                                <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $paymentBadge }}">
                                     {{ ucfirst($payment->status) }}
                                 </span>
                             </td>
-                            <td>
-                                {{ $payment->payment_date?->format('d-m-Y')
-                                    ?? $payment->created_at?->format('d-m-Y')
-                                    ?? '-' }}
+                            <td class="px-5 py-4 text-gray-600">
+                                {{ $payment->payment_date?->format('d-m-Y') ?? $payment->created_at?->format('d-m-Y') ?? '-' }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="report-empty">
+                            <td colspan="8" class="px-5 py-10 text-center text-gray-500">
                                 Belum ada data pembayaran pada periode ini.
                             </td>
                         </tr>
@@ -720,64 +439,74 @@
             </table>
         </div>
 
-        <div class="report-table-footer report-pagination">
-            {{ $payments->withQueryString()->links() }}
+        <div class="border-t border-gray-200 px-5 py-4">
+            {{ $payments->links() }}
         </div>
     </section>
 
-    {{-- LAPORAN BOOKING TIKET --}}
-    <section class="report-table-card">
-        <div class="report-table-heading">
-            <h2>Laporan Pemesanan Tiket Tower</h2>
-            <p>Data booking tiket pada periode laporan.</p>
+    {{-- TABEL BOOKING TIKET --}}
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 px-5 py-4">
+            <h2 class="font-semibold text-gray-800">
+                Laporan Pemesanan Tiket Tower
+            </h2>
+            <p class="mt-1 text-xs text-gray-500">
+                Data booking tiket pada periode laporan.
+            </p>
         </div>
 
-        <div class="report-table-wrapper">
-            <table class="report-table">
-                <thead>
+        <div class="overflow-x-auto">
+            <table class="w-full whitespace-nowrap text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                     <tr>
-                        <th>No.</th>
-                        <th>Kode Booking</th>
-                        <th>Nama Pemesan</th>
-                        <th>Jumlah Tiket</th>
-                        <th>Total Pembayaran</th>
-                        <th>Status</th>
-                        <th>Tanggal</th>
+                        <th class="px-5 py-4">No.</th>
+                        <th class="px-5 py-4">Kode Booking</th>
+                        <th class="px-5 py-4">Nama Pemesan</th>
+                        <th class="px-5 py-4">Jumlah Tiket</th>
+                        <th class="px-5 py-4">Total Pembayaran</th>
+                        <th class="px-5 py-4">Status</th>
+                        <th class="px-5 py-4">Tanggal</th>
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody class="divide-y divide-gray-100">
                     @forelse($ticketBookings as $booking)
-                        @php
-                            $ticketBadge = match ($booking->payment_status) {
-                                'paid' => 'green',
-                                'failed', 'rejected', 'cancelled' => 'red',
-                                default => 'yellow',
-                            };
-                        @endphp
-
-                        <tr>
-                            <td>{{ $ticketBookings->firstItem() + $loop->index }}</td>
-                            <td class="primary-cell">{{ $booking->order_code }}</td>
-                            <td>{{ $booking->buyer_name ?? $booking->user?->name ?? '-' }}</td>
-                            <td>{{ $booking->quantity }}</td>
-                            <td class="money-cell">
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-5 py-4 text-gray-500">
+                                {{ $ticketBookings->firstItem() + $loop->index }}
+                            </td>
+                            <td class="px-5 py-4 font-semibold text-gray-800">
+                                {{ $booking->order_code }}
+                            </td>
+                            <td class="px-5 py-4 text-gray-700">
+                                {{ $booking->buyer_name ?? $booking->user?->name ?? '-' }}
+                            </td>
+                            <td class="px-5 py-4 text-gray-700">
+                                {{ $booking->quantity }}
+                            </td>
+                            <td class="px-5 py-4 font-medium text-gray-800">
                                 Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}
                             </td>
-                            <td>
-                                <span class="report-badge {{ $ticketBadge }}">
+                            <td class="px-5 py-4">
+                                @php
+                                    $ticketBadge = match ($booking->payment_status) {
+                                        'paid' => 'bg-green-100 text-green-800',
+                                        'failed', 'rejected', 'cancelled' => 'bg-red-100 text-red-800',
+                                        default => 'bg-yellow-100 text-yellow-800',
+                                    };
+                                @endphp
+
+                                <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $ticketBadge }}">
                                     {{ ucfirst($booking->payment_status) }}
                                 </span>
                             </td>
-                            <td>
-                                {{ $booking->paid_at?->format('d-m-Y')
-                                    ?? $booking->created_at?->format('d-m-Y')
-                                    ?? '-' }}
+                            <td class="px-5 py-4 text-gray-600">
+                                {{ $booking->paid_at?->format('d-m-Y') ?? $booking->created_at?->format('d-m-Y') ?? '-' }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="report-empty">
+                            <td colspan="7" class="px-5 py-10 text-center text-gray-500">
                                 Belum ada data pemesanan tiket pada periode ini.
                             </td>
                         </tr>
@@ -786,15 +515,17 @@
             </table>
         </div>
 
-        <div class="report-table-footer report-pagination">
-            {{ $ticketBookings->withQueryString()->links() }}
+        <div class="border-t border-gray-200 px-5 py-4">
+            {{ $ticketBookings->links() }}
         </div>
     </section>
 
     {{-- CATATAN LAPORAN --}}
-    <div class="report-note">
-        <h3>Catatan Laporan</h3>
-        <p>
+    <div class="rounded-xl border border-yellow-200 bg-yellow-50 p-4">
+        <h3 class="text-sm font-semibold text-yellow-800">
+            Catatan Laporan
+        </h3>
+        <p class="mt-1 text-sm text-yellow-700">
             Pendapatan penyewaan lahan dihitung dari pembayaran berstatus
             verified, sedangkan pendapatan tiket dihitung dari booking
             berstatus paid. Data ini merupakan penerimaan tercatat dan
@@ -804,4 +535,9 @@
     </div>
 
 </div>
+
 @endsection
+
+{{-- PRINT STYLE --}}
+@push('styles')
+@endpush
